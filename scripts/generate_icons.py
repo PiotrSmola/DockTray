@@ -68,6 +68,29 @@ def tray_icon(size, theme, status):
     return image.resize((size, size), Image.Resampling.LANCZOS)
 
 
+def mac_icon(size, status):
+    """Ikona szablonowa paska menu macOS: system sam dobiera kolor, więc stan pokazuje kształt, a nie barwa."""
+    mask, _, _ = draw_cube(size, (0.02 * size, 0.0, size / 24 * 0.96), "#000000", size / 15)
+    if status in ("running", "partial", "problem"):
+        n = size * OVERSAMPLE
+        d = ImageDraw.Draw(mask)
+        r = n * 0.17
+        cx, cy = n - r, n - r - n * 0.04
+        gap = n * 0.06
+        d.ellipse((cx - r - gap, cy - r - gap, cx + r + gap, cy + r + gap), fill=0)
+        if status == "problem":
+            # Wykrzyknik.
+            w = r * 0.42
+            d.rounded_rectangle((cx - w, cy - r, cx + w, cy + r * 0.25), radius=w, fill=255)
+            d.ellipse((cx - w * 1.1, cy + r - w * 2.2, cx + w * 1.1, cy + r), fill=255)
+        else:
+            d.ellipse((cx - r, cy - r, cx + r, cy + r), fill=255)
+            if status == "partial":
+                hole = r * 0.5
+                d.ellipse((cx - hole, cy - hole, cx + hole, cy + hole), fill=0)
+    return compose(size, mask, "#000000", 0.42 if status == "off" else 1.0).resize((size, size), Image.Resampling.LANCZOS)
+
+
 def app_icon(size, padding=0.0):
     n = size * OVERSAMPLE if size <= 64 else size * 4
     factor = n / size
@@ -97,6 +120,19 @@ def main():
     for theme in THEMES:
         for status in ("off", "idle", "running", "partial", "problem"):
             save_ico(windows / f"Tray/{status}-{theme}.ico", [tray_icon(s, theme, status) for s in (16, 20, 24, 32, 40, 48)])
+    desktop = ROOT / "src/DockTray.Desktop/Assets"
+    (desktop / "Tray").mkdir(parents=True, exist_ok=True)
+    for status in ("off", "idle", "running", "partial", "problem"):
+        for theme in THEMES:
+            tray_icon(64, theme, status).save(desktop / f"Tray/{status}-{theme}.png")
+        mac_icon(44, status).save(desktop / f"Tray/{status}-mac.png")
+    app_icon(256).save(desktop / "DockTray.png")
+
+    packaging = ROOT / "packaging"
+    packaging.mkdir(exist_ok=True)
+    # Ikony macOS mają margines wokół kształtu.
+    app_icon(1024, padding=0.09).save(packaging / "DockTray.icns", sizes=[(s, s) for s in (16, 32, 64, 128, 256, 512, 1024)])
+
     save_ico(windows / "DockTray.ico", [app_icon(s) for s in (16, 20, 24, 32, 48, 64, 128, 256)])
 
 
