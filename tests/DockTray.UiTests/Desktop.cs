@@ -15,7 +15,6 @@ internal static partial class Desktop
     private const uint RightDown = 0x0008;
     private const uint RightUp = 0x0010;
     private const uint KeyUp = 0x0002;
-    private const uint Cloaked = 14;
 
     public static string ArtifactsDirectory { get; } =
         Directory.CreateDirectory(Environment.GetEnvironmentVariable("DOCKTRAY_ARTIFACTS") ?? Path.Combine(AppContext.BaseDirectory, "artifacts")).FullName;
@@ -75,19 +74,6 @@ internal static partial class Desktop
         bitmap.Save(Path.Combine(ArtifactsDirectory, name + ".png"), ImageFormat.Png);
     }
 
-    /// <summary>Okna powiadomień są pominięte w zwykłym spisie okien; widać je tylko przez FindWindowEx.</summary>
-    public static IEnumerable<nint> SystemWindows()
-    {
-        for (var window = FindWindowEx(0, 0, "Windows.UI.Core.CoreWindow", null); window != 0; window = FindWindowEx(0, window, "Windows.UI.Core.CoreWindow", null))
-        {
-            // Uśpione aplikacje mają ukryte okna, które nie odpowiadają na zapytania.
-            if (IsWindowVisible(window) && DwmGetWindowAttribute(window, Cloaked, out var cloaked, sizeof(int)) == 0 && cloaked == 0)
-            {
-                yield return window;
-            }
-        }
-    }
-
     private static void Mouse(uint flags)
     {
         MouseEvent(flags, 0, 0, 0, 0);
@@ -106,16 +92,6 @@ internal static partial class Desktop
 
     [LibraryImport("user32.dll", EntryPoint = "FindWindowW", StringMarshalling = StringMarshalling.Utf16)]
     internal static partial nint FindWindow(string? className, string? title);
-
-    [LibraryImport("user32.dll")]
-    [return: MarshalAs(UnmanagedType.Bool)]
-    private static partial bool IsWindowVisible(nint window);
-
-    [LibraryImport("dwmapi.dll")]
-    private static partial int DwmGetWindowAttribute(nint window, uint attribute, out int value, int size);
-
-    [LibraryImport("user32.dll", EntryPoint = "FindWindowExW", StringMarshalling = StringMarshalling.Utf16)]
-    private static partial nint FindWindowEx(nint parent, nint after, string? className, string? title);
 
     [LibraryImport("user32.dll", EntryPoint = "PostMessageW")]
     [return: MarshalAs(UnmanagedType.Bool)]
