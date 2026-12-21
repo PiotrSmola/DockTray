@@ -52,9 +52,9 @@ public sealed partial class FlyoutView : UserControl
         }
     }
 
-    protected override void OnKeyDown(KeyEventArgs e)
+    /// <summary>Skróty całego okna. Wywołuje je okno, bo gdy przycisk z fokusem się wyłączy, klawisze nie trafiają do tego widoku.</summary>
+    public void HandleShortcut(KeyEventArgs e)
     {
-        base.OnKeyDown(e);
         if (e.Key == Key.Escape)
         {
             ViewModel.HandleEscape();

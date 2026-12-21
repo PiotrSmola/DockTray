@@ -125,6 +125,8 @@ public sealed partial class Texts
 
     public required string OpenProjectFolder { get; init; }
 
+    public required string FolderMissing { get; init; }
+
     public required string Expand { get; init; }
 
     public required string Collapse { get; init; }
