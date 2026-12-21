@@ -301,7 +301,12 @@ public sealed partial class FlyoutViewModel : ObservableObject, IRowActions, IDi
     }
 
     [RelayCommand]
-    private void ApplyUpdate() => _updates.ApplyAndRestart();
+    private void ApplyUpdate()
+    {
+        // Zwykłe zamknięcie zamiast przerwania procesu: ikona znika z zasobnika od razu.
+        _updates.ApplyWhenClosed();
+        _platform.Exit();
+    }
 
     [RelayCommand]
     private void OpenInstallPage() => _platform.OpenUrl(InstallUrl);
