@@ -1,0 +1,11 @@
+bin/
+obj/
+.vs/
+.idea/
+*.user
+publish/
+Releases/
+TestResults/
+artifacts/
+*.log
+.DS_Store
