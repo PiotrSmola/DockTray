@@ -135,6 +135,13 @@ public sealed class FlyoutTests : IAsyncLifetime
         Thread.Sleep(400);
         DockTrayApp.ClickTrayIcon();
         app.WaitForFlyout();
+
+        // Alt+F4 tylko chowa okno, więc następne otwarcie musi działać.
+        Desktop.Press(Keys.Menu, Keys.F4);
+        app.WaitUntilClosed();
+        Thread.Sleep(400);
+        DockTrayApp.ClickTrayIcon();
+        app.WaitForFlyout();
         DockTrayApp.ClickTrayIcon();
         app.WaitUntilClosed();
 

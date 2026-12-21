@@ -90,6 +90,7 @@ jobs:
       # więc nikt nie zobaczy wydania bez części plików.
       - name: Wysyłka do GitHub Releases
         env:
+          GH_TOKEN: ${{ github.token }}
           TOKEN: ${{ github.token }}
         run: |
           dotnet tool install -g vpk --version $VPK_VERSION
@@ -100,6 +101,10 @@ jobs:
               --tag "v$version" --releaseName "DockTray $version" --targetCommitish "$GITHUB_SHA" \
               --merge "${pre[@]}" --channel "$1" --outputDir "wydanie/wydanie-$1" "${@:2}"
           }
+          # Po nieudanej próbie zostaje szkic, do którego vpk nie dopisze tych samych plików.
+          if [[ $(gh release view "v$version" --repo "$GITHUB_REPOSITORY" --json isDraft --jq .isDraft) == true ]]; then
+            gh release delete "v$version" --repo "$GITHUB_REPOSITORY" --yes
+          fi
           upload linux
           upload osx
           upload win-arm64
