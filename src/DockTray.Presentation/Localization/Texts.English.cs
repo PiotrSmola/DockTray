@@ -63,6 +63,7 @@ public sealed partial class Texts
         CopyId = "Copy ID",
         CopyName = "Copy name",
         OpenProjectFolder = "Open project folder",
+        FolderMissing = "This folder doesn't exist on this computer",
         Expand = "Expand {0}",
         Collapse = "Collapse {0}",
         StateStarting = "starting…",

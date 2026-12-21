@@ -1,5 +1,6 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Input;
 using Avalonia.Media;
 using Avalonia.Platform;
 using DockTray.Presentation.Flyout;
@@ -46,6 +47,15 @@ internal sealed class FlyoutWindow : Window
         // Bez kompozytora (niektóre pulpity Linuksa) przezroczyste rogi byłyby czarne.
         _frame.CornerRadius = new CornerRadius(ActualTransparencyLevel == WindowTransparencyLevel.None ? 0 : 8);
         _view.FocusFirst();
+    }
+
+    protected override void OnKeyDown(KeyEventArgs e)
+    {
+        base.OnKeyDown(e);
+        if (!e.Handled)
+        {
+            _view.HandleShortcut(e);
+        }
     }
 
     /// <summary>
