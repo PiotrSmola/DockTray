@@ -63,7 +63,7 @@
         AutomationProperties.Name="{x:Bind Row.AutomationName, Mode=OneWay}"
         State="{x:Bind Row.Switch, Mode=OneWay}"
         Action="{x:Bind Row.ToggleCommand, Mode=OneWay}"
-        Visibility="{x:Bind local:Ui.Not(Row.IsBusy), Mode=OneWay}" />
+        Opacity="{x:Bind local:Ui.HiddenWhen(Row.IsBusy), Mode=OneWay}" />
     <ProgressRing
         Grid.Column="3"
         Width="18"
