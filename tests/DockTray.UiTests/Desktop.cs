@@ -74,6 +74,15 @@ internal static partial class Desktop
         bitmap.Save(Path.Combine(ArtifactsDirectory, name + ".png"), ImageFormat.Png);
     }
 
+    /// <summary>Okna powiadomień są pominięte w zwykłym spisie okien; widać je tylko przez FindWindowEx.</summary>
+    public static IEnumerable<nint> SystemWindows()
+    {
+        for (var window = FindWindowEx(0, 0, "Windows.UI.Core.CoreWindow", null); window != 0; window = FindWindowEx(0, window, "Windows.UI.Core.CoreWindow", null))
+        {
+            yield return window;
+        }
+    }
+
     private static void Mouse(uint flags)
     {
         MouseEvent(flags, 0, 0, 0, 0);
@@ -92,6 +101,9 @@ internal static partial class Desktop
 
     [LibraryImport("user32.dll", EntryPoint = "FindWindowW", StringMarshalling = StringMarshalling.Utf16)]
     internal static partial nint FindWindow(string? className, string? title);
+
+    [LibraryImport("user32.dll", EntryPoint = "FindWindowExW", StringMarshalling = StringMarshalling.Utf16)]
+    private static partial nint FindWindowEx(nint parent, nint after, string? className, string? title);
 
     [LibraryImport("user32.dll", EntryPoint = "PostMessageW")]
     [return: MarshalAs(UnmanagedType.Bool)]
