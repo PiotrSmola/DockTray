@@ -109,9 +109,7 @@ public sealed class FlyoutTests : IAsyncLifetime
         Thread.Sleep(1500);
         Assert.Null(app.Flyout);
 
-        // Windows chowa nowe ikony pod strzałką, więc najpierw trzeba ją rozwinąć.
-        Desktop.Click(app.WaitFor(() => FindInTaskbar("Shell_TrayWnd", "Hidden Icons"), "strzałka ukrytych ikon"));
-        var icon = app.WaitFor(() => FindInTaskbar("TopLevelWindowForOverflowXamlIsland", "Docker") ?? FindInTaskbar("Shell_TrayWnd", "Docker:"), "ikona DockTray");
+        var icon = app.WaitFor(FindTrayIcon, "ikona DockTray");
         Thread.Sleep(500);
         Desktop.Screenshot("00-ikona");
         Desktop.Click(icon);
@@ -229,6 +227,30 @@ public sealed class FlyoutTests : IAsyncLifetime
     }
 
     [Fact]
+    public void Ikona_wraca_po_restarcie_Explorera()
+    {
+        using var app = new DockTrayApp(DockerHost, Settings, "--background");
+        app.WaitFor(FindTrayIcon, "ikona DockTray");
+
+        foreach (var explorer in Process.GetProcessesByName("explorer"))
+        {
+            explorer.Kill();
+            explorer.WaitForExit();
+        }
+
+        Thread.Sleep(3000);
+        if (Process.GetProcessesByName("explorer").Length == 0)
+        {
+            Process.Start("explorer.exe");
+        }
+
+        Thread.Sleep(5000);
+        Desktop.Click(app.WaitFor(FindTrayIcon, "ikona DockTray po restarcie Explorera"));
+        app.WaitForFlyout();
+        Desktop.Screenshot("18-po-restarcie-explorera");
+    }
+
+    [Fact]
     public async Task Silnik_wylaczony_kolejka_i_zatrzymanie()
     {
         // docker.exe i Docker Desktop.exe to kopie fałszywego Dockera; tak samo wygląda instalacja bez administratora.
@@ -290,6 +312,23 @@ public sealed class FlyoutTests : IAsyncLifetime
                 new PropertyCondition(AutomationElement.ControlTypeProperty, ControlType.MenuItem),
                 new OrCondition(new PropertyCondition(AutomationElement.NameProperty, name), new PropertyCondition(AutomationElement.NameProperty, name + "\twsl --shutdown")))))
         .FirstOrDefault(e => e is not null);
+
+    /// <summary>Windows chowa nowe ikony pod strzałką, więc w razie potrzeby trzeba ją rozwinąć.</summary>
+    private static AutomationElement? FindTrayIcon()
+    {
+        if ((FindInTaskbar("Shell_TrayWnd", "Docker:") ?? FindInTaskbar("TopLevelWindowForOverflowXamlIsland", "Docker")) is { Current.IsOffscreen: false } icon)
+        {
+            return icon;
+        }
+
+        if (FindInTaskbar("Shell_TrayWnd", "Hidden Icons") is { } arrow)
+        {
+            Desktop.Click(arrow);
+            Thread.Sleep(700);
+        }
+
+        return null;
+    }
 
     private static AutomationElement? FindInTaskbar(string windowClass, string namePart) => AutomationElement.RootElement
         .FindFirst(TreeScope.Children, new PropertyCondition(AutomationElement.ClassNameProperty, windowClass))?
