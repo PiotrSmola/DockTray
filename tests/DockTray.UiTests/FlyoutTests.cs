@@ -192,8 +192,9 @@ public sealed class FlyoutTests : IAsyncLifetime
 
         TurnOffDoNotDisturb(app);
         _docker.Die(_docker.Find("minio"), 1);
-        app.WaitFor(() => FindToast("Kontener minio padł"), "powiadomienie o awarii");
+        Thread.Sleep(1500);
         Desktop.Screenshot("13-powiadomienie");
+        app.WaitFor(() => FindToast("Kontener minio padł"), "powiadomienie o awarii");
         Assert.DoesNotContain("Nieobsłużony", app.ReadLog());
     }
 
@@ -301,9 +302,22 @@ public sealed class FlyoutTests : IAsyncLifetime
         return null;
     }
 
-    private static AutomationElement? FindToast(string title) => Desktop.SystemWindows()
-        .Select(w => AutomationElement.FromHandle(w).FindFirst(TreeScope.Subtree, new PropertyCondition(AutomationElement.NameProperty, title)))
-        .FirstOrDefault(e => e is not null);
+    /// <summary>Okna powiadomień nie ma w żadnym spisie okien, więc pytamy o to, co leży w prawym dolnym rogu ekranu.</summary>
+    private static AutomationElement? FindToast(string title)
+    {
+        var area = Screen.PrimaryScreen!.WorkingArea;
+        for (var element = AutomationElement.FromPoint(new System.Windows.Point(area.Right - 230, area.Bottom - 74));
+            element is not null && element != AutomationElement.RootElement;
+            element = TreeWalker.ControlViewWalker.GetParent(element))
+        {
+            if (element.Current.Name.Contains(title) || element.FindFirst(TreeScope.Children, new PropertyCondition(AutomationElement.NameProperty, title)) is not null)
+            {
+                return element;
+            }
+        }
+
+        return null;
+    }
 
     // Menu są osobnymi oknami, poza drzewem flyoutu.
     private static AutomationElement? FindAnywhere(string name) => AutomationElement.RootElement
