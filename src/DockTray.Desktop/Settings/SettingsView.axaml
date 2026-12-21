@@ -1,0 +1,152 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:vm="using:DockTray.Presentation.Settings"
+    x:Class="DockTray.Desktop.Settings.SettingsView"
+    x:DataType="vm:SettingsViewModel">
+  <!-- Bez sekcji skrótu klawiszowego: skrót globalny jest tylko w wersji dla Windows. -->
+  <Grid RowDefinitions="Auto,*">
+    <StackPanel Orientation="Horizontal" Spacing="8" Margin="8,12,12,4">
+      <Button Name="BackButton" Classes="icon" Click="OnBackClick" AutomationProperties.Name="{Binding T.Back}">
+        <Path Classes="icon" Data="{StaticResource BackIcon}" />
+      </Button>
+      <TextBlock VerticalAlignment="Center" FontSize="14" FontWeight="SemiBold" Text="{Binding T.Settings}" AutomationProperties.HeadingLevel="1" />
+    </StackPanel>
+    <ScrollViewer Grid.Row="1">
+      <StackPanel Margin="12,0,12,8">
+          <StackPanel>
+          <TextBlock Classes="section" Margin="4,12,4,6" Text="{Binding T.General}" AutomationProperties.HeadingLevel="2" />
+          <Border Classes="card">
+            <StackPanel>
+            <Border Classes="setting first">
+              <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                <StackPanel VerticalAlignment="Center" Spacing="1">
+                  <TextBlock Classes="wrap" Text="{Binding AutostartLabel}" />
+                </StackPanel>
+                <ToggleButton Name="AutostartSwitch" Grid.Column="1" Classes="switch" IsChecked="{Binding Autostart}" AutomationProperties.Name="{Binding AutostartLabel}" />
+              </Grid>
+            </Border>
+            <Border Classes="setting">
+              <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                <StackPanel VerticalAlignment="Center" Spacing="1">
+                  <TextBlock Classes="wrap" Text="{Binding T.StartEngineWithApp}" />
+                  <TextBlock Classes="hint wrap" Text="{Binding T.StartEngineWithAppHint}" />
+                </StackPanel>
+                <ToggleButton Name="StartEngineOnLaunchSwitch" Grid.Column="1" Classes="switch" IsChecked="{Binding StartEngineOnLaunch}" AutomationProperties.Name="{Binding T.StartEngineWithApp}" />
+              </Grid>
+            </Border>
+            <Border Classes="setting">
+              <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                <StackPanel VerticalAlignment="Center" Spacing="1">
+                  <TextBlock Classes="wrap" Text="{Binding T.Language}" />
+                </StackPanel>
+                <ComboBox Grid.Column="1" MinWidth="90" MinHeight="28" FontSize="12" VerticalAlignment="Center" ItemsSource="{Binding Languages}" SelectedItem="{Binding SelectedLanguage}" AutomationProperties.Name="{Binding T.Language}" />
+              </Grid>
+            </Border>
+            </StackPanel>
+          </Border>
+          </StackPanel>
+          <StackPanel>
+          <TextBlock Classes="section" Margin="4,12,4,6" Text="{Binding T.Containers}" AutomationProperties.HeadingLevel="2" />
+          <Border Classes="card">
+            <StackPanel>
+            <Border Classes="setting first">
+              <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                <StackPanel VerticalAlignment="Center" Spacing="1">
+                  <TextBlock Classes="wrap" Text="{Binding T.ShowStopped}" />
+                </StackPanel>
+                <ToggleButton Name="ShowStoppedSwitch" Grid.Column="1" Classes="switch" IsChecked="{Binding ShowStopped}" AutomationProperties.Name="{Binding T.ShowStopped}" />
+              </Grid>
+            </Border>
+            <Border Classes="setting">
+              <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                <StackPanel VerticalAlignment="Center" Spacing="1">
+                  <TextBlock Classes="wrap" Text="{Binding T.StopTimeout}" />
+                  <TextBlock Classes="hint wrap" Text="{Binding T.StopTimeoutHint}" />
+                </StackPanel>
+                <ComboBox Grid.Column="1" MinWidth="90" MinHeight="28" FontSize="12" VerticalAlignment="Center" ItemsSource="{Binding StopTimeoutChoices}" SelectedItem="{Binding SelectedStopTimeout}" AutomationProperties.Name="{Binding T.StopTimeout}" />
+              </Grid>
+            </Border>
+            <Border Classes="setting">
+              <StackPanel VerticalAlignment="Center" Spacing="1">
+                <TextBlock Text="{Binding T.HiddenContainers}" />
+                <TextBlock Classes="hint" Text="{Binding T.HiddenNone}" IsVisible="{Binding !HasHidden}" />
+                <ItemsControl ItemsSource="{Binding Hidden}" IsVisible="{Binding HasHidden}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate DataType="vm:HiddenContainerViewModel">
+                      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" Margin="0,2">
+                        <TextBlock Classes="hint" VerticalAlignment="Center" Text="{Binding Key}" />
+                        <Button Grid.Column="1" Classes="secondary" Command="{Binding UnhideCommand}">
+                          <TextBlock Text="{Binding UnhideLabel}" />
+                        </Button>
+                      </Grid>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </StackPanel>
+            </Border>
+            </StackPanel>
+          </Border>
+          </StackPanel>
+          <StackPanel>
+          <TextBlock Classes="section" Margin="4,12,4,6" Text="{Binding T.Notifications}" AutomationProperties.HeadingLevel="2" />
+          <Border Classes="card">
+            <StackPanel>
+            <Border Classes="setting first">
+              <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                <StackPanel VerticalAlignment="Center" Spacing="1">
+                  <TextBlock Classes="wrap" Text="{Binding T.NotifyOnCrash}" />
+                  <TextBlock Classes="hint wrap" Text="{Binding T.NotifyOnCrashHint}" />
+                </StackPanel>
+                <ToggleButton Name="NotifyOnCrashSwitch" Grid.Column="1" Classes="switch" IsChecked="{Binding NotifyOnCrash}" AutomationProperties.Name="{Binding T.NotifyOnCrash}" />
+              </Grid>
+            </Border>
+            </StackPanel>
+          </Border>
+          </StackPanel>
+          <StackPanel>
+          <TextBlock Classes="section" Margin="4,12,4,6" Text="{Binding T.Updates}" AutomationProperties.HeadingLevel="2" />
+          <Border Classes="card">
+            <StackPanel>
+            <Border Classes="setting first">
+              <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                <StackPanel VerticalAlignment="Center" Spacing="1">
+                  <TextBlock Classes="wrap" Text="{Binding T.CheckAutomatically}" />
+                  <TextBlock Classes="hint wrap" Text="{Binding T.CheckAutomaticallyHint}" />
+                </StackPanel>
+                <ToggleButton Name="CheckForUpdatesSwitch" Grid.Column="1" Classes="switch" IsChecked="{Binding CheckForUpdates}" AutomationProperties.Name="{Binding T.CheckAutomatically}" />
+              </Grid>
+            </Border>
+            <Border Classes="setting">
+              <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                <StackPanel VerticalAlignment="Center" Spacing="1">
+                  <TextBlock Classes="wrap" Text="{Binding T.BetaVersions}" />
+                </StackPanel>
+                <ToggleButton Name="BetaUpdatesSwitch" Grid.Column="1" Classes="switch" IsChecked="{Binding BetaUpdates}" AutomationProperties.Name="{Binding T.BetaVersions}" />
+              </Grid>
+            </Border>
+            <Border Classes="setting">
+              <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                <StackPanel VerticalAlignment="Center" Spacing="1">
+                  <TextBlock Classes="wrap" Text="{Binding UpdateTitle}" />
+                  <TextBlock Classes="hint wrap" Text="{Binding UpdateHint}" IsVisible="{Binding HasUpdateHint}" />
+                </StackPanel>
+                <Button Grid.Column="1" Classes="secondary" VerticalAlignment="Center" Command="{Binding CheckNowCommand}" IsEnabled="{Binding CanCheckForUpdates}">
+                  <TextBlock Text="{Binding T.CheckNow}" />
+                </Button>
+              </Grid>
+            </Border>
+            </StackPanel>
+          </Border>
+          </StackPanel>
+          <Grid Margin="4,10,0,0">
+            <TextBlock Classes="hint" VerticalAlignment="Center" Text="{Binding VersionText}" />
+            <Button Classes="link" HorizontalAlignment="Right" Command="{Binding OpenRepositoryCommand}">
+              <TextBlock FontSize="12" Text="{Binding T.ProjectOnGitHub}" />
+            </Button>
+          </Grid>
+          <TextBlock Classes="hint wrap" Margin="4,2,4,0" Text="{Binding T.RemoteContextNote}" />
+      </StackPanel>
+    </ScrollViewer>
+  </Grid>
+</UserControl>
