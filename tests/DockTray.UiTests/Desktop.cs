@@ -117,6 +117,9 @@ internal static partial class Desktop
     [LibraryImport("user32.dll", EntryPoint = "FindWindowExW", StringMarshalling = StringMarshalling.Utf16)]
     private static partial nint FindWindowEx(nint parent, nint after, string? className, string? title);
 
+    [LibraryImport("user32.dll")]
+    internal static partial uint GetWindowThreadProcessId(nint window, out int processId);
+
     [LibraryImport("user32.dll", EntryPoint = "PostMessageW")]
     [return: MarshalAs(UnmanagedType.Bool)]
     internal static partial bool PostMessage(nint window, uint message, nint wParam, nint lParam);

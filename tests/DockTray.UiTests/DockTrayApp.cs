@@ -149,7 +149,7 @@ internal sealed class DockTrayApp : IDisposable
         {
             if (_process.HasExited)
             {
-                Assert.Fail($"Aplikacja zakończyła się z kodem {_process.ExitCode}.\n{ReadLog()}");
+                Assert.Fail("Aplikacja się zakończyła.\n" + ReadLog());
             }
 
             try
@@ -206,9 +206,13 @@ internal sealed class DockTrayApp : IDisposable
         var watch = Stopwatch.StartNew();
         while (watch.Elapsed < TimeSpan.FromSeconds(60))
         {
-            if (Process.GetProcessesByName("DockTray").FirstOrDefault(p => p.Id != exceptId && p.MainModule?.FileName.Contains(@"\current\", StringComparison.Ordinal) == true) is { } found)
+            // Po oknie, bo instalator uruchamia ten sam plik także na chwilę, ze swoimi argumentami.
+            if (Desktop.FindWindow("DockTray.MessageWindow", null) is var window && window != 0
+                && Desktop.GetWindowThreadProcessId(window, out var id) != 0 && id != exceptId)
             {
-                return found;
+                var process = Process.GetProcessById(id);
+                Assert.Contains(@"\current\", process.MainModule!.FileName);
+                return process;
             }
 
             Thread.Sleep(100);
