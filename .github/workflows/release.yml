@@ -104,3 +104,21 @@ jobs:
           upload osx
           upload win-arm64
           upload win --publish
+
+      # Strona czyta numer wersji z tego pliku; commit na main odpala jej publikację.
+      - uses: actions/checkout@v7
+        if: ${{ !contains(github.ref_name, '-') }}
+        with:
+          ref: main
+          path: main
+
+      - name: Numer wersji na stronie
+        if: ${{ !contains(github.ref_name, '-') }}
+        working-directory: main
+        run: |
+          printf '{ "version": "%s" }\n' "${VERSION#v}" > site/version.json
+          git diff --quiet && exit 0
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -am "Strona: wersja ${VERSION#v}"
+          git push
