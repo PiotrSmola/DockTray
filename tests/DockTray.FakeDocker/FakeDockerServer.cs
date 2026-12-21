@@ -24,9 +24,10 @@ public sealed class FakeDockerServer : IAsyncDisposable
     private readonly Task _accept;
     private readonly Socket? _listener;
 
-    private FakeDockerServer(string address, bool usePipe)
+    private FakeDockerServer(string address, bool usePipe, params FakeContainer[] containers)
     {
         Address = address;
+        _containers.AddRange(containers);
         if (usePipe)
         {
             _accept = Task.WhenAll(Enumerable.Range(0, 8).Select(_ => AcceptPipesAsync(address)));
@@ -64,7 +65,9 @@ public sealed class FakeDockerServer : IAsyncDisposable
 
     public int EventSubscribers => _subscribers.Count;
 
-    public static FakeDockerServer OnPipe(string name) => new(name, usePipe: true);
+    /// <param name="name">Nazwa pipe'a.</param>
+    /// <param name="containers">Kontenery widoczne od pierwszego żądania. Dodane później klient łączący się od razu mógłby przegapić.</param>
+    public static FakeDockerServer OnPipe(string name, params FakeContainer[] containers) => new(name, usePipe: true, containers);
 
     public static FakeDockerServer OnSocket(string path) => new(path, usePipe: false);
 
