@@ -9,6 +9,7 @@ namespace DockTray.UiTests;
 /// <summary>Mysz, klawiatura i zrzuty ekranu.</summary>
 internal static partial class Desktop
 {
+    private const uint Move = 0x0001;
     private const uint LeftDown = 0x0002;
     private const uint LeftUp = 0x0004;
     private const uint RightDown = 0x0008;
@@ -38,10 +39,12 @@ internal static partial class Desktop
         var bounds = element.Current.BoundingRectangle;
         Assert.False(bounds.IsEmpty, $"Element „{element.Current.Name}” jest poza ekranem.");
 
-        // Dwa kroki, bo pierwszy ruch nad nowym oknem bywa pomijany.
-        SetCursorPos((int)(bounds.X + (bounds.Width / 2)) - 1, (int)(bounds.Y + (bounds.Height / 2)));
+        // SetCursorPos tylko przestawia kursor. WinUI reaguje dopiero na ruch myszy, więc dokładamy dwa małe.
+        SetCursorPos((int)(bounds.X + (bounds.Width / 2)) - 2, (int)(bounds.Y + (bounds.Height / 2)));
         Thread.Sleep(30);
-        SetCursorPos((int)(bounds.X + (bounds.Width / 2)), (int)(bounds.Y + (bounds.Height / 2)));
+        MouseEvent(Move, 1, 0, 0, 0);
+        Thread.Sleep(30);
+        MouseEvent(Move, 1, 0, 0, 0);
         Thread.Sleep(80);
     }
 

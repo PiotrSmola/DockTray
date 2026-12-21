@@ -86,6 +86,17 @@ public sealed class PresentationTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task Folder_spoza_tego_komputera_daje_komunikat()
+    {
+        await OpenOnlineAsync();
+
+        _platform.Run(() => Project("blog").OpenFolderCommand.Execute(null));
+
+        Assert.Equal("Nie ma takiego folderu na tym komputerze", _vm.Alert?.Title);
+        Assert.Equal(@"D:\projekty\blog", _vm.Alert?.Text);
+    }
+
+    [Fact]
     public async Task Blad_startu_pokazuje_zrozumialy_pasek_i_cofa_przelacznik()
     {
         await OpenOnlineAsync();
