@@ -13,6 +13,18 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  tests:
+    name: Testy (Linux, z prawdziwym Dockerem)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+      - run: docker pull -q alpine
+      - run: dotnet test --project tests/DockTray.Core.Tests -c Release
+
   windows:
     name: Windows (AOT)
     runs-on: windows-latest
@@ -23,6 +35,10 @@ jobs:
       - uses: actions/setup-dotnet@v6
         with:
           global-json-file: global.json
+
+      # Na Windows ten sam zestaw testów idzie przez named pipe. Obrazy Linuksa tu nie działają.
+      - name: Testy
+        run: dotnet test --project tests/DockTray.Core.Tests -c Release -- --filter-not-trait "Category=Docker"
 
       # Ostrzeżenia trimmera i AOT (IL2xxx/IL3xxx) są błędami przez TreatWarningsAsErrors.
       - name: Publikacja x64
