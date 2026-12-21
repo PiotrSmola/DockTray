@@ -44,9 +44,9 @@ public sealed partial class FlyoutView : UserControl
         {
             CancelButton?.Focus(FocusState.Programmatic);
         }
-        else if (Vm.IsListPage)
+        else if (Vm.IsListPage && FirstRow() is { } row)
         {
-            RowList.Focus(FocusState.Programmatic);
+            row.Focus(FocusState.Programmatic);
         }
         else if (Vm.IsMessagePage && PrimaryButton.Visibility == Visibility.Visible)
         {
@@ -114,10 +114,41 @@ public sealed partial class FlyoutView : UserControl
             RowList.ItemsSource = null;
             RowList.ItemsSource = Vm.Rows;
         }
-        else if (e.PropertyName == nameof(FlyoutViewModel.IsSettingsOpen) && !Vm.IsSettingsOpen && Vm.IsOpen)
+        else if (Vm.IsOpen && e.PropertyName is nameof(FlyoutViewModel.IsSettingsOpen) or nameof(FlyoutViewModel.Page) or nameof(FlyoutViewModel.HasConfirmation))
         {
-            SettingsButton.Focus(FocusState.Programmatic);
+            // Zniknął element z fokusem, a bez fokusu nie działa klawiatura, łącznie z Esc.
+            // Odkładamy na później, bo nowa strona nie jest jeszcze widoczna.
+            var focusSettingsButton = e.PropertyName == nameof(FlyoutViewModel.IsSettingsOpen);
+            DispatcherQueue.TryEnqueue(Microsoft.UI.Dispatching.DispatcherQueuePriority.Low, () =>
+            {
+                if (!Vm.IsOpen || Vm.IsSettingsOpen)
+                {
+                    return;
+                }
+
+                if (focusSettingsButton)
+                {
+                    SettingsButton.Focus(FocusState.Programmatic);
+                }
+                else if (SearchBox.FocusState == FocusState.Unfocused)
+                {
+                    FocusFirst();
+                }
+            });
         }
+    }
+
+    private Control? FirstRow()
+    {
+        for (var i = 0; i < Vm.Rows.Count; i++)
+        {
+            if (Vm.Rows[i] is not SectionRowViewModel)
+            {
+                return RowList.ContainerFromIndex(i) as Control;
+            }
+        }
+
+        return null;
     }
 
     private void OnSearchFocusRequested() => SearchBox.Focus(FocusState.Keyboard);
@@ -150,21 +181,42 @@ public sealed partial class FlyoutView : UserControl
     private void OnRowContextRequested(UIElement sender, ContextRequestedEventArgs args)
     {
         var item = RowAutomation.FindItem(args.OriginalSource as DependencyObject);
-        var menu = item?.ContentTemplateRoot switch
-        {
-            ContainerRow container => container.CreateMenu(),
-            ProjectRow project => project.CreateMenu(),
-            _ => null,
-        };
-
-        if (item is null || menu is null or { Items.Count: 0 })
+        if (item?.Content is not RowViewModel row || RowMenu.For(row, Vm.T) is not { Count: > 0 } entries)
         {
             return;
         }
 
         args.Handled = true;
         var hasPoint = args.TryGetPosition(item, out Point point);
-        menu.ShowAt(item, hasPoint ? point : new Point(item.ActualWidth / 2, item.ActualHeight / 2));
+        CreateMenu(entries).ShowAt(item, hasPoint ? point : new Point(item.ActualWidth / 2, item.ActualHeight / 2));
+    }
+
+    private static MenuFlyout CreateMenu(IReadOnlyList<RowMenuItem> entries)
+    {
+        var menu = new MenuFlyout();
+        foreach (var entry in entries)
+        {
+            if (entry.StartsGroup)
+            {
+                menu.Items.Add(new MenuFlyoutSeparator());
+            }
+
+            var glyph = entry.Icon switch
+            {
+                RowMenuIcon.Pin => "\uE718",
+                RowMenuIcon.Hide => "\uED1A",
+                RowMenuIcon.Restart => "\uE72C",
+                RowMenuIcon.Browser => "\uE774",
+                RowMenuIcon.Logs => "\uE756",
+                RowMenuIcon.Folder => "\uE838",
+                _ => "\uE8C8",
+            };
+            var item = new MenuFlyoutItem { Text = entry.Label, Icon = new FontIcon { Glyph = glyph } };
+            item.Click += (_, _) => entry.Command.Execute(null);
+            menu.Items.Add(item);
+        }
+
+        return menu;
     }
 
     /// <summary>Spacja przełącza, Enter rozwija projekt, strzałki w bok przechodzą po przyciskach wiersza.</summary>

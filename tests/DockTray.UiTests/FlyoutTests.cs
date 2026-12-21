@@ -48,7 +48,6 @@ public sealed class FlyoutTests : IAsyncLifetime
 
         // Zatrzymanie całego projektu: w trakcie widać kręciołek, potem przełącznik wyłączony.
         Desktop.Click(app.FindNamed("Projekt sklep, działa 3 z 3", ControlType.Button));
-        Thread.Sleep(350);
         Shot(app, "03-zatrzymywanie");
         app.FindNamed("Projekt sklep, działa 0 z 3", ControlType.Button);
 
@@ -232,7 +231,12 @@ public sealed class FlyoutTests : IAsyncLifetime
         File.WriteAllBytes(Path.Combine(desktop, "Docker Desktop.exe"), []);
     }
 
-    private static void Shot(DockTrayApp app, string name) => Desktop.Screenshot(name, app.Flyout?.Current.BoundingRectangle);
+    private static void Shot(DockTrayApp app, string name)
+    {
+        // Animacje przełączników i zmiany rozmiaru okna trwają ułamek sekundy.
+        Thread.Sleep(400);
+        Desktop.Screenshot(name, app.Flyout?.Current.BoundingRectangle);
+    }
 
     private static object? TryPattern(AutomationElement element, AutomationPattern pattern) =>
         element.TryGetCurrentPattern(pattern, out var found) ? found : null;

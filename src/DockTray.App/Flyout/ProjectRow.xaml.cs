@@ -35,19 +35,6 @@ public sealed partial class ProjectRow : UserControl
     /// <summary>Kontrolki osiągalne strzałką w prawo z klawiatury.</summary>
     public IReadOnlyList<Control> FocusTargets => [ExpandButton, Switch];
 
-    public MenuFlyout CreateMenu()
-    {
-        var menu = new MenuFlyout();
-        if (_row is { HasFolder: true } row)
-        {
-            var item = new MenuFlyoutItem { Text = App.Texts.OpenProjectFolder, Icon = new FontIcon { Glyph = "\uE838" } };
-            item.Click += (_, _) => row.OpenFolderCommand.Execute(null);
-            menu.Items.Add(item);
-        }
-
-        return menu;
-    }
-
     private void Attach()
     {
         if (_row is not null && IsLoaded)
