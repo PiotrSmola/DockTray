@@ -41,4 +41,12 @@ internal sealed partial class FlyoutBackdrop : SystemBackdrop
         _controller = null;
         _configuration = null;
     }
+
+    /// <summary>
+    /// Motyw ustawiamy sami w <see cref="SetTheme"/>. Wersja bazowa rzuca wyjątek przy zmianie motywu systemu,
+    /// gdy okno nie korzysta z domyślnej konfiguracji.
+    /// </summary>
+    protected override void OnDefaultSystemBackdropConfigurationChanged(ICompositionSupportsSystemBackdrop target, XamlRoot xamlRoot)
+    {
+    }
 }
