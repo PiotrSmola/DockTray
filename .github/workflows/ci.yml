@@ -20,7 +20,7 @@ jobs:
           DOCKTRAY_ARTIFACTS: ${{ github.workspace }}/artifacts
         run: |
           Set-DisplayResolution -Width 1920 -Height 1080 -Force -ErrorAction Continue
-          dotnet test --project tests/DockTray.UiTests -c Release -- --filter-trait "Category=Diag"
+          dotnet test --project tests/DockTray.UiTests -c Release -- --filter-method "*Ustawienia_jezyk*"
       - uses: actions/upload-artifact@v7
         if: always()
         with:
