@@ -11,12 +11,10 @@ public class EngineControllerTests
     public async Task Klikniety_kontener_czeka_na_silnik_i_startuje()
     {
         await using var h = new Harness(startServer: false);
-        FakeContainer container = null!;
         var platform = new FakePlatform(async () =>
         {
             await Task.Delay(200);
-            h.Server = FakeDockerServer.OnPipe(h.PipeName);
-            container = h.Server.Add(new FakeContainer { Name = "api" });
+            h.Server = FakeDockerServer.OnPipe(h.PipeName, new FakeContainer { Name = "api" });
         });
         var engine = new EngineController(h.Store, platform, NullLogger.Instance);
         h.Store.Start();
@@ -59,8 +57,7 @@ public class EngineControllerTests
         var action = new QueuedAction(false, "api", "api", "");
         _ = engine.EnqueueAsync(action);
         engine.Cancel(action);
-        h.Server = FakeDockerServer.OnPipe(h.PipeName);
-        h.Server.Add(new FakeContainer { Name = "api" });
+        h.Server = FakeDockerServer.OnPipe(h.PipeName, new FakeContainer { Name = "api" });
         await h.UntilAsync(s => s.Engine == EngineState.Online);
         await Task.Delay(100);
 
