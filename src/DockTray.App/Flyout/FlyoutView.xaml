@@ -1,0 +1,357 @@
+<?xml version="1.0" encoding="utf-8"?>
+<UserControl
+    x:Class="DockTray.App.Flyout.FlyoutView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:DockTray.App.Controls"
+    xmlns:local="using:DockTray.App.Flyout"
+    xmlns:settings="using:DockTray.App.Settings"
+    xmlns:vm="using:DockTray.Presentation.Flyout"
+    IsTabStop="False">
+  <UserControl.Resources>
+    <DataTemplate x:Key="SectionTemplate" x:DataType="vm:SectionRowViewModel">
+      <TextBlock
+          Margin="8,10,8,4"
+          AutomationProperties.HeadingLevel="Level2"
+          Text="{x:Bind Title, Mode=OneWay}"
+          Style="{StaticResource DtSectionTitleStyle}" />
+    </DataTemplate>
+    <DataTemplate x:Key="ProjectTemplate" x:DataType="vm:ProjectRowViewModel">
+      <local:ProjectRow Row="{x:Bind}" />
+    </DataTemplate>
+    <DataTemplate x:Key="ContainerTemplate" x:DataType="vm:ContainerRowViewModel">
+      <local:ContainerRow Row="{x:Bind}" />
+    </DataTemplate>
+    <local:RowTemplateSelector
+        x:Key="RowTemplates"
+        Section="{StaticResource SectionTemplate}"
+        Project="{StaticResource ProjectTemplate}"
+        Container="{StaticResource ContainerTemplate}" />
+  </UserControl.Resources>
+
+  <Grid>
+    <Grid x:Name="Main" Visibility="{x:Bind Vm.IsMainVisible, Mode=OneWay}">
+      <Grid.RowDefinitions>
+        <RowDefinition Height="Auto" />
+        <RowDefinition Height="Auto" />
+        <RowDefinition Height="Auto" />
+        <RowDefinition Height="*" />
+        <RowDefinition Height="Auto" />
+        <RowDefinition Height="Auto" />
+      </Grid.RowDefinitions>
+
+      <ProgressBar
+          Height="3"
+          MinHeight="3"
+          VerticalAlignment="Top"
+          AutomationProperties.Name="{x:Bind Vm.T.EngineStarting, Mode=OneWay}"
+          IsIndeterminate="{x:Bind Vm.IsStartingPage, Mode=OneWay}"
+          Visibility="{x:Bind Vm.IsStartingPage, Mode=OneWay}" />
+
+      <!-- Nagłówek -->
+      <Grid Padding="16,16,12,12" ColumnSpacing="12">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="24" />
+          <ColumnDefinition Width="*" />
+          <ColumnDefinition Width="Auto" />
+        </Grid.ColumnDefinitions>
+        <controls:CubeLogo Height="24" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" Visibility="{x:Bind Vm.IsEngineActive, Mode=OneWay}" />
+        <controls:CubeLogo Height="24" Foreground="{ThemeResource DtInactiveIconBrush}" Visibility="{x:Bind local:Ui.Not(Vm.IsEngineActive), Mode=OneWay}" />
+        <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+          <TextBlock Text="Docker" FontSize="14" FontWeight="SemiBold" AutomationProperties.HeadingLevel="Level1" Foreground="{ThemeResource DtTextBrush}" />
+          <StackPanel Orientation="Horizontal" Spacing="6">
+            <controls:StatusDot VerticalAlignment="Center" Kind="{x:Bind Vm.StatusDot, Mode=OneWay}" />
+            <TextBlock
+                Text="{x:Bind Vm.StatusText, Mode=OneWay}"
+                FontSize="12"
+                AutomationProperties.AutomationId="EngineStatus"
+                AutomationProperties.LiveSetting="Polite"
+                Foreground="{ThemeResource DtSecondaryTextBrush}" />
+          </StackPanel>
+        </StackPanel>
+        <Button
+            x:Name="MoreButton"
+            Grid.Column="2"
+            AutomationProperties.AutomationId="MoreButton"
+            AutomationProperties.Name="{x:Bind Vm.T.MoreOptions, Mode=OneWay}"
+            ToolTipService.ToolTip="{x:Bind Vm.T.MoreOptions, Mode=OneWay}"
+            Click="OnMoreClick"
+            Style="{StaticResource DtIconButtonStyle}">
+          <FontIcon Glyph="&#xE712;" FontSize="16" />
+        </Button>
+      </Grid>
+
+      <!-- Błąd ostatniej operacji -->
+      <InfoBar
+          x:Name="AlertBar"
+          Grid.Row="1"
+          Margin="12,0,12,8"
+          Severity="Error"
+          IsOpen="{x:Bind Vm.HasAlert, Mode=OneWay}"
+          Visibility="{x:Bind Vm.HasAlert, Mode=OneWay}"
+          Title="{x:Bind Vm.Alert.Title, Mode=OneWay}"
+          Message="{x:Bind Vm.Alert.Text, Mode=OneWay}"
+          AutomationProperties.AutomationId="AlertBar"
+          CloseButtonClick="OnAlertCloseClick" />
+
+      <TextBox
+          x:Name="SearchBox"
+          Grid.Row="2"
+          Margin="12,0,12,4"
+          Padding="34,5,30,6"
+          MinHeight="32"
+          FontSize="13"
+          AutomationProperties.AutomationId="SearchBox"
+          AutomationProperties.Name="{x:Bind Vm.T.Search, Mode=OneWay}"
+          PlaceholderText="{x:Bind Vm.T.SearchPlaceholder, Mode=OneWay}"
+          Text="{x:Bind Vm.SearchText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+          Visibility="{x:Bind Vm.IsSearchVisible, Mode=OneWay}" />
+      <FontIcon
+          Grid.Row="2"
+          Margin="24,0,0,4"
+          HorizontalAlignment="Left"
+          VerticalAlignment="Center"
+          IsHitTestVisible="False"
+          Glyph="&#xE721;"
+          FontSize="14"
+          Foreground="{ThemeResource DtSecondaryTextBrush}"
+          Visibility="{x:Bind Vm.IsSearchVisible, Mode=OneWay}" />
+
+      <!-- Lista kontenerów -->
+      <ListView
+          x:Name="RowList"
+          Grid.Row="3"
+          Padding="0,0,0,8"
+          AutomationProperties.AutomationId="ContainerList"
+          AutomationProperties.Name="{x:Bind Vm.T.Containers, Mode=OneWay}"
+          SelectionMode="None"
+          IsItemClickEnabled="False"
+          CanDragItems="False"
+          ItemContainerStyle="{StaticResource DtListItemStyle}"
+          ItemTemplateSelector="{StaticResource RowTemplates}"
+          ContainerContentChanging="OnContainerContentChanging"
+          ContextRequested="OnRowContextRequested"
+          GotFocus="OnListGotFocus"
+          LostFocus="OnListLostFocus"
+          PreviewKeyDown="OnListPreviewKeyDown"
+          Visibility="{x:Bind Vm.IsListPage, Mode=OneWay}">
+        <ListView.ItemContainerTransitions>
+          <TransitionCollection />
+        </ListView.ItemContainerTransitions>
+      </ListView>
+      <TextBlock
+          Grid.Row="3"
+          Margin="16,16,16,24"
+          HorizontalAlignment="Center"
+          Text="{x:Bind Vm.T.NoResults, Mode=OneWay}"
+          Foreground="{ThemeResource DtSecondaryTextBrush}"
+          Visibility="{x:Bind Vm.HasNoResults, Mode=OneWay}" />
+
+      <!-- Silnik wyłączony, brak kontenerów i inne stany bez listy -->
+      <StackPanel Grid.Row="3" Padding="32,28,32,32" Visibility="{x:Bind Vm.IsMessagePage, Mode=OneWay}">
+        <Border Width="64" Height="64" CornerRadius="32" Background="{ThemeResource DtChipBrush}">
+          <controls:CubeLogo Width="28" Height="28" Foreground="{ThemeResource DtSecondaryTextBrush}" />
+        </Border>
+        <TextBlock
+            Margin="0,16,0,0"
+            HorizontalAlignment="Center"
+            HorizontalTextAlignment="Center"
+            TextWrapping="Wrap"
+            FontSize="16"
+            FontWeight="SemiBold"
+            AutomationProperties.AutomationId="MessageTitle"
+            Foreground="{ThemeResource DtTextBrush}"
+            Text="{x:Bind Vm.Message.Title, Mode=OneWay}" />
+        <TextBlock
+            Margin="0,8,0,0"
+            HorizontalAlignment="Center"
+            HorizontalTextAlignment="Center"
+            TextWrapping="Wrap"
+            FontSize="13"
+            LineHeight="19"
+            Foreground="{ThemeResource DtSecondaryTextBrush}"
+            Text="{x:Bind Vm.Message.Text, Mode=OneWay}" />
+        <Button
+            x:Name="PrimaryButton"
+            Margin="0,20,0,0"
+            Padding="20,5,20,7"
+            HorizontalAlignment="Center"
+            FontWeight="SemiBold"
+            AutomationProperties.AutomationId="PrimaryButton"
+            Style="{StaticResource AccentButtonStyle}"
+            Click="OnPrimaryClick"
+            Content="{x:Bind Vm.Message.PrimaryLabel, Mode=OneWay}"
+            Visibility="{x:Bind Vm.Message.HasPrimary, Mode=OneWay, FallbackValue=Collapsed}" />
+        <HyperlinkButton
+            Margin="0,8,0,0"
+            HorizontalAlignment="Center"
+            Style="{StaticResource DtLinkStyle}"
+            Click="OnLinkClick"
+            Content="{x:Bind Vm.Message.LinkLabel, Mode=OneWay}"
+            Visibility="{x:Bind Vm.Message.HasLink, Mode=OneWay, FallbackValue=Collapsed}" />
+      </StackPanel>
+
+      <!-- Silnik startuje -->
+      <StackPanel Grid.Row="3" Visibility="{x:Bind Vm.IsStartingPage, Mode=OneWay}">
+        <StackPanel Padding="16,8,12,12" Visibility="{x:Bind Vm.HasQueue, Mode=OneWay}">
+          <TextBlock Text="{x:Bind Vm.T.AfterStart, Mode=OneWay}" Style="{StaticResource DtSectionTitleStyle}" />
+          <ItemsControl ItemsSource="{x:Bind Vm.Queue}" AutomationProperties.AutomationId="Queue" IsTabStop="False">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:QueuedActionViewModel">
+                <Grid Padding="0,6" ColumnSpacing="10">
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="16" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                  </Grid.ColumnDefinitions>
+                  <FontIcon Glyph="&#xE768;" FontSize="14" Foreground="{ThemeResource DtSecondaryTextBrush}" />
+                  <StackPanel Grid.Column="1" Spacing="1" VerticalAlignment="Center">
+                    <TextBlock Text="{x:Bind Title}" Style="{StaticResource DtTitleStyle}" />
+                    <TextBlock Text="{x:Bind Details}" Style="{StaticResource DtHintStyle}" />
+                  </StackPanel>
+                  <Button
+                      Grid.Column="2"
+                      Width="28"
+                      Height="28"
+                      AutomationProperties.Name="{x:Bind CancelLabel}"
+                      Command="{x:Bind CancelCommand}"
+                      Style="{StaticResource DtIconButtonStyle}">
+                    <FontIcon Glyph="&#xE711;" FontSize="12" />
+                  </Button>
+                </Grid>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <TextBlock
+              Margin="0,8,4,0"
+              TextWrapping="Wrap"
+              LineHeight="17"
+              Text="{x:Bind Vm.T.QueueHint, Mode=OneWay}"
+              Style="{StaticResource DtHintStyle}" />
+        </StackPanel>
+        <Grid Padding="16,10" BorderThickness="0,1,0,0" BorderBrush="{ThemeResource DtDividerBrush}">
+          <TextBlock Text="{x:Bind Vm.T.WaitingForEngine, Mode=OneWay}" FontSize="12" Foreground="{ThemeResource DtSecondaryTextBrush}" />
+          <TextBlock HorizontalAlignment="Right" Text="{x:Bind Vm.StartingElapsed, Mode=OneWay}" FontSize="12" Foreground="{ThemeResource DtSecondaryTextBrush}" />
+        </Grid>
+      </StackPanel>
+
+      <!-- Pobrana aktualizacja -->
+      <Grid
+          Grid.Row="4"
+          Margin="12,0,12,10"
+          Padding="12,8,8,8"
+          ColumnSpacing="10"
+          CornerRadius="4"
+          BorderThickness="1"
+          Background="{ThemeResource DtUpdateBrush}"
+          BorderBrush="{ThemeResource DtUpdateStrokeBrush}"
+          Visibility="{x:Bind Vm.HasUpdate, Mode=OneWay}">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="Auto" />
+          <ColumnDefinition Width="*" />
+          <ColumnDefinition Width="Auto" />
+        </Grid.ColumnDefinitions>
+        <FontIcon Glyph="&#xE896;" FontSize="16" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
+        <TextBlock Grid.Column="1" VerticalAlignment="Center" Text="{x:Bind Vm.UpdateText, Mode=OneWay}" Style="{StaticResource DtTitleStyle}" />
+        <Button
+            Grid.Column="2"
+            MinHeight="28"
+            Padding="12,3,12,4"
+            FontSize="12"
+            FontWeight="SemiBold"
+            Style="{StaticResource AccentButtonStyle}"
+            Click="OnUpdateClick"
+            Content="{x:Bind Vm.T.RestartToUpdate, Mode=OneWay}" />
+      </Grid>
+
+      <!-- Stopka -->
+      <Grid
+          Grid.Row="5"
+          Padding="10,8,8,8"
+          BorderThickness="0,1,0,0"
+          Background="{ThemeResource DtFooterBrush}"
+          BorderBrush="{ThemeResource DtDividerBrush}">
+        <HyperlinkButton
+            VerticalAlignment="Center"
+            AutomationProperties.AutomationId="LastKnownButton"
+            Style="{StaticResource DtLinkStyle}"
+            Click="OnLastKnownClick"
+            Visibility="{x:Bind Vm.HasLastKnownText, Mode=OneWay}">
+          <TextBlock Text="{x:Bind Vm.LastKnownText, Mode=OneWay}" FontSize="12" Foreground="{ThemeResource DtTertiaryTextBrush}" />
+        </HyperlinkButton>
+        <HyperlinkButton
+            VerticalAlignment="Center"
+            AutomationProperties.AutomationId="DockerDesktopButton"
+            AutomationProperties.Name="{x:Bind Vm.T.OpenDockerDesktop, Mode=OneWay}"
+            Style="{StaticResource DtLinkStyle}"
+            Click="OnDockerDesktopClick"
+            Visibility="{x:Bind local:FlyoutView.DesktopLinkVisibility(Vm.CanOpenDockerDesktop, Vm.HasLastKnownText), Mode=OneWay}">
+          <StackPanel Orientation="Horizontal" Spacing="6">
+            <TextBlock Text="{x:Bind Vm.T.OpenDockerDesktop, Mode=OneWay}" />
+            <FontIcon Glyph="&#xE8A7;" FontSize="12" />
+          </StackPanel>
+        </HyperlinkButton>
+        <Button
+            x:Name="SettingsButton"
+            HorizontalAlignment="Right"
+            AutomationProperties.AutomationId="SettingsButton"
+            AutomationProperties.Name="{x:Bind Vm.T.Settings, Mode=OneWay}"
+            ToolTipService.ToolTip="{x:Bind Vm.T.Settings, Mode=OneWay}"
+            Click="OnSettingsClick"
+            Style="{StaticResource DtIconButtonStyle}">
+          <FontIcon Glyph="&#xE713;" FontSize="16" />
+        </Button>
+      </Grid>
+    </Grid>
+
+    <settings:SettingsView x:Name="SettingsPage" Vm="{x:Bind Vm.Settings}" BackRequested="OnSettingsBack" x:Load="{x:Bind Vm.IsSettingsOpen, Mode=OneWay}" Loaded="OnSettingsLoaded" />
+
+    <!-- Pytanie przed zatrzymaniem silnika -->
+    <Grid x:Name="ConfirmationLayer" x:Load="{x:Bind Vm.HasConfirmation, Mode=OneWay}" Background="{ThemeResource DtSmokeBrush}" Loaded="OnConfirmationLoaded">
+      <Border
+          Margin="16"
+          Padding="16"
+          VerticalAlignment="Center"
+          CornerRadius="8"
+          BorderThickness="1"
+          Background="{ThemeResource DtDialogBrush}"
+          BorderBrush="{ThemeResource DtDividerBrush}"
+          TabFocusNavigation="Cycle">
+        <StackPanel>
+          <TextBlock
+              FontSize="16"
+              FontWeight="SemiBold"
+              TextWrapping="Wrap"
+              Foreground="{ThemeResource DtTextBrush}"
+              Text="{x:Bind Vm.Confirmation.Title, Mode=OneWay}" />
+          <TextBlock
+              Margin="0,8,0,0"
+              FontSize="13"
+              TextWrapping="Wrap"
+              AutomationProperties.AutomationId="ConfirmationText"
+              Foreground="{ThemeResource DtSecondaryTextBrush}"
+              Text="{x:Bind Vm.Confirmation.Text, Mode=OneWay}" />
+          <Grid Margin="0,16,0,0" ColumnSpacing="8">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="*" />
+              <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <Button
+                HorizontalAlignment="Stretch"
+                AutomationProperties.AutomationId="ConfirmButton"
+                Style="{StaticResource AccentButtonStyle}"
+                Click="OnConfirmClick"
+                Content="{x:Bind Vm.Confirmation.ConfirmLabel, Mode=OneWay}" />
+            <Button
+                x:Name="CancelButton"
+                Grid.Column="1"
+                HorizontalAlignment="Stretch"
+                AutomationProperties.AutomationId="CancelButton"
+                Click="OnCancelClick"
+                Content="{x:Bind Vm.Confirmation.CancelLabel, Mode=OneWay}" />
+          </Grid>
+        </StackPanel>
+      </Border>
+    </Grid>
+  </Grid>
+</UserControl>
