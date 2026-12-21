@@ -185,7 +185,7 @@ public sealed class FlyoutTests : IAsyncLifetime
 
         TurnOffDoNotDisturb(app);
         _docker.Die(_docker.Find("minio"), 1);
-        app.WaitFor(() => FindOnDesktop("Kontener minio padł"), "powiadomienie o awarii");
+        app.WaitFor(() => FindToast("Kontener minio padł"), "powiadomienie o awarii");
         Desktop.Screenshot("13-powiadomienie");
         Assert.DoesNotContain("Nieobsłużony", app.ReadLog());
     }
@@ -269,10 +269,10 @@ public sealed class FlyoutTests : IAsyncLifetime
     private static void TurnOffDoNotDisturb(DockTrayApp app)
     {
         Desktop.Press(Keys.LWin, Keys.N);
-        app.WaitFor(() => FindOnDesktop("Notifications"), "centrum powiadomień");
-        if (FindOnDesktop("Do not disturb is on") is not null)
+        var center = app.WaitFor(FindNotificationCenter, "centrum powiadomień");
+        if (center.FindFirst(TreeScope.Descendants, new PropertyCondition(AutomationElement.NameProperty, "Do not disturb is on")) is not null)
         {
-            Desktop.Click(FindOnDesktop("Do Not Disturb")!);
+            Desktop.Click(center.FindFirst(TreeScope.Descendants, new PropertyCondition(AutomationElement.AutomationIdProperty, "DoNotDisturbButton")));
             Thread.Sleep(500);
         }
 
@@ -280,11 +280,22 @@ public sealed class FlyoutTests : IAsyncLifetime
         Thread.Sleep(500);
     }
 
-    /// <summary>Szuka po nazwie w oknach systemu: centrum powiadomień i samych powiadomieniach.</summary>
-    private static AutomationElement? FindOnDesktop(string name) => AutomationElement.RootElement
-        .FindAll(TreeScope.Children, new PropertyCondition(AutomationElement.ClassNameProperty, "Windows.UI.Core.CoreWindow"))
-        .Cast<AutomationElement>()
-        .Select(w => w.FindFirst(TreeScope.Descendants, new PropertyCondition(AutomationElement.NameProperty, name)))
+    /// <summary>Centrum powiadomień nie jest dzieckiem pulpitu w drzewie UI Automation, ale dostaje fokus.</summary>
+    private static AutomationElement? FindNotificationCenter()
+    {
+        for (var element = AutomationElement.FocusedElement; element is not null; element = TreeWalker.ControlViewWalker.GetParent(element))
+        {
+            if (element.FindFirst(TreeScope.Children, new PropertyCondition(AutomationElement.AutomationIdProperty, "NotificationCenterGrid")) is not null)
+            {
+                return element;
+            }
+        }
+
+        return null;
+    }
+
+    private static AutomationElement? FindToast(string title) => Desktop.SystemWindows()
+        .Select(w => AutomationElement.FromHandle(w).FindFirst(TreeScope.Subtree, new PropertyCondition(AutomationElement.NameProperty, title)))
         .FirstOrDefault(e => e is not null);
 
     // Menu są osobnymi oknami, poza drzewem flyoutu.
