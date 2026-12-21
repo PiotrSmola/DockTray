@@ -164,7 +164,14 @@ public sealed partial class FlyoutView : UserControl
         args.ItemContainer.IsEnabled = isRow;
     }
 
-    private void OnListGotFocus(object sender, RoutedEventArgs e) => FindContainerRow(e.OriginalSource)?.SetFocused(true);
+    private void OnListGotFocus(object sender, RoutedEventArgs e)
+    {
+        // Przyciski pokazujemy tylko przy obsłudze klawiaturą; po otwarciu myszą fokus też stoi na pierwszym wierszu.
+        if (e.OriginalSource is Control { FocusState: FocusState.Keyboard } control)
+        {
+            FindContainerRow(control)?.SetFocused(true);
+        }
+    }
 
     private void OnListLostFocus(object sender, RoutedEventArgs e)
     {

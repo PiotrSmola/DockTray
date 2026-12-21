@@ -52,7 +52,7 @@ public sealed class FlyoutTests : IAsyncLifetime
         app.FindNamed("Projekt sklep, działa 0 z 3", ControlType.Button);
 
         Desktop.Press(Keys.End);
-        Desktop.Click(app.FindNamed("Kontener postgres-test, zatrzymany", ControlType.Button));
+        Desktop.Click(app.FindNamed("Kontener postgres-test, zakończony (kod 1)", ControlType.Button));
         app.WaitFor(() => app.Flyout?.FindFirst(TreeScope.Descendants, new PropertyCondition(AutomationElement.NameProperty, "Nie udało się uruchomić „postgres-test”")), "pasek błędu");
         Shot(app, "04-blad");
         Assert.Contains("Port 5432 jest już zajęty przez inny proces.", app.Dump());
@@ -108,7 +108,12 @@ public sealed class FlyoutTests : IAsyncLifetime
         Thread.Sleep(1500);
         Assert.Null(app.Flyout);
 
-        DockTrayApp.ClickTrayIcon();
+        // Windows chowa nowe ikony pod strzałką, więc najpierw trzeba ją rozwinąć.
+        Desktop.Click(app.WaitFor(() => FindInTaskbar("Shell_TrayWnd", "Hidden Icons"), "strzałka ukrytych ikon"));
+        var icon = app.WaitFor(() => FindInTaskbar("TopLevelWindowForOverflowXamlIsland", "Docker") ?? FindInTaskbar("Shell_TrayWnd", "Docker:"), "ikona DockTray");
+        Thread.Sleep(500);
+        Desktop.Screenshot("00-ikona");
+        Desktop.Click(icon);
         app.WaitForFlyout();
         Desktop.ClickAt(200, 300);
         app.WaitUntilClosed();
@@ -127,6 +132,11 @@ public sealed class FlyoutTests : IAsyncLifetime
 
         app.WaitForFlyout();
         Desktop.Press(Keys.Escape);
+        app.WaitUntilClosed();
+        Thread.Sleep(400);
+        DockTrayApp.ClickTrayIcon();
+        app.WaitForFlyout();
+        DockTrayApp.ClickTrayIcon();
         app.WaitUntilClosed();
 
         DockTrayApp.OpenTrayMenu(700, 500);
@@ -177,6 +187,12 @@ public sealed class FlyoutTests : IAsyncLifetime
         _docker.Die(_docker.Find("minio"), 1);
         Thread.Sleep(2500);
         Desktop.Screenshot("13-powiadomienie");
+
+        // Na serwerze powiadomienia są wyciszone, ale trafiają do centrum powiadomień.
+        Desktop.Press(Keys.LWin, Keys.N);
+        Thread.Sleep(1500);
+        Desktop.Screenshot("13-centrum-powiadomien");
+        Desktop.Press(Keys.Escape);
         Assert.DoesNotContain("Nieobsłużony", app.ReadLog());
     }
 
@@ -252,6 +268,12 @@ public sealed class FlyoutTests : IAsyncLifetime
                 new PropertyCondition(AutomationElement.ControlTypeProperty, ControlType.MenuItem),
                 new OrCondition(new PropertyCondition(AutomationElement.NameProperty, name), new PropertyCondition(AutomationElement.NameProperty, name + "\twsl --shutdown")))))
         .FirstOrDefault(e => e is not null);
+
+    private static AutomationElement? FindInTaskbar(string windowClass, string namePart) => AutomationElement.RootElement
+        .FindFirst(TreeScope.Children, new PropertyCondition(AutomationElement.ClassNameProperty, windowClass))?
+        .FindAll(TreeScope.Descendants, new PropertyCondition(AutomationElement.ControlTypeProperty, ControlType.Button))
+        .Cast<AutomationElement>()
+        .FirstOrDefault(e => e.Current.Name.Contains(namePart, StringComparison.Ordinal));
 
     private static void SetTheme(bool light)
     {
