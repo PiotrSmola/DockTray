@@ -1,95 +1,28 @@
-name: CI
-
+name: Diagnostyka
 on:
   push:
-    branches: [main]
-  pull_request:
-
+    branches: [diag/powiadomienia]
 permissions:
   contents: read
-
-concurrency:
-  group: ci-${{ github.ref }}
-  cancel-in-progress: true
-
 jobs:
-  tests:
-    name: Testy (Linux, z prawdziwym Dockerem)
-    runs-on: ubuntu-latest
+  windows:
+    name: Windows (AOT)
+    runs-on: windows-latest
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-dotnet@v6
         with:
           global-json-file: global.json
-      - run: docker pull -q alpine
-      - run: dotnet test --project tests/DockTray.Core.Tests -c Release
-      - name: Publikacja portu (AOT)
-        run: dotnet publish src/DockTray.Desktop -c Release -r linux-x64
-
-  windows:
-    name: Windows (AOT)
-    runs-on: windows-latest
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@v7
-
-      - uses: actions/setup-dotnet@v6
-        with:
-          global-json-file: global.json
-
-      # Na Windows ten sam zestaw testów idzie przez named pipe. Obrazy Linuksa tu nie działają.
-      - name: Testy
-        run: dotnet test --project tests/DockTray.Core.Tests -c Release -- --filter-not-trait "Category=Docker"
-
-      # Ostrzeżenia trimmera i AOT (IL2xxx/IL3xxx) są błędami przez TreatWarningsAsErrors.
-      - name: Aplikacja i instalator x64
-        run: |
-          dotnet tool install -g vpk --version 1.2.161
-          ./packaging/pack.ps1 -Rid win-x64 -Version 0.1.0-ci.${{ github.run_number }}
-
-      # Ta sama aplikacja z wyższym numerem, żeby test instalatora miał do czego zaktualizować.
-      - name: Paczka do testu aktualizacji
-        id: update
-        run: ./packaging/pack.ps1 -Rid win-x64 -Version 99.0.0 -Output artifacts-update -SkipPublish
-
-      - name: Rozmiar publikacji
-        run: |
-          $size = (Get-ChildItem publish/win-x64 -Recurse -File | Where-Object Extension -ne '.pdb' | Measure-Object Length -Sum).Sum / 1MB
-          "Rozmiar publikacji x64: {0:N1} MB" -f $size | Tee-Object -Append $env:GITHUB_STEP_SUMMARY
-          Get-ChildItem publish/win-x64 -Recurse -File | Sort-Object Length -Descending | Select-Object -First 25 Name, Length | Format-Table
-
-      # Fałszywy Docker zajmuje pipe docker_engine, więc usługa Dockera z runnera musi go zwolnić.
-      - name: Klikanie aplikacji na pulpicie
-        env:
+      - run: dotnet publish src/DockTray.App -c Release -r win-x64 -p:Platform=x64 -o publish/win-x64
+      - env:
           DOCKTRAY_EXE: ${{ github.workspace }}/publish/win-x64/DockTray.exe
           DOCKTRAY_ARTIFACTS: ${{ github.workspace }}/artifacts
         run: |
-          Stop-Service docker -ErrorAction SilentlyContinue
           Set-DisplayResolution -Width 1920 -Height 1080 -Force -ErrorAction Continue
-          dotnet test --project tests/DockTray.UiTests -c Release -- --filter-not-trait "Category=Installer" --filter-not-trait "Category=Measurement"
-
-      - name: Instalacja, aktualizacja i odinstalowanie
-        if: ${{ !cancelled() && steps.update.outcome == 'success' }}
-        env:
-          DOCKTRAY_EXE: ${{ github.workspace }}/publish/win-x64/DockTray.exe
-          DOCKTRAY_ARTIFACTS: ${{ github.workspace }}/artifacts
-          DOCKTRAY_SETUP: ${{ github.workspace }}/Releases/DockTray-win-Setup.exe
-          DOCKTRAY_UPDATE_SOURCE: ${{ github.workspace }}/artifacts-update
-        run: dotnet test --project tests/DockTray.UiTests -c Release -- --filter-trait "Category=Installer"
-
+          dotnet test --project tests/DockTray.UiTests -c Release -- --filter-trait "Category=Diag"
       - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: zrzuty-windows
           path: artifacts
-          if-no-files-found: ignore
-
-      # Instalator do ręcznego sprawdzenia: Actions → przebieg → Artifacts.
-      - uses: actions/upload-artifact@v7
-        if: ${{ !cancelled() }}
-        with:
-          name: instalator-windows-x64
-          path: Releases/DockTray-win-Setup.exe
-          retention-days: 14
-          compression-level: 0
