@@ -1,4 +1,3 @@
-#!/usr/bin/env pwsh
 <#
 .SYNOPSIS
 Buduje DockTray i pakuje go Velopackiem: Setup.exe (Windows), AppImage (Linux) albo .pkg (macOS).
