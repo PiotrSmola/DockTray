@@ -10,7 +10,6 @@ namespace DockTray.Core.State;
 /// <summary>Kontener zakończył się błędem bez udziału użytkownika.</summary>
 public sealed record ContainerCrash(string Name, int ExitCode);
 
-/// <summary>Kontener, którego nie udało się uruchomić albo zatrzymać, z komunikatem Dockera.</summary>
 public enum FailureKind
 {
     /// <summary>Docker odmówił; powód jest w treści.</summary>
@@ -22,6 +21,7 @@ public enum FailureKind
     DependencyFailed,
 }
 
+/// <summary>Kontener, którego nie udało się uruchomić albo zatrzymać, z komunikatem Dockera.</summary>
 public sealed record OperationFailure(string ContainerName, string Message, FailureKind Kind = FailureKind.Rejected);
 
 /// <summary>
