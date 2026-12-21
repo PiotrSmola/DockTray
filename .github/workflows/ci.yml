@@ -50,13 +50,15 @@ jobs:
           "Rozmiar publikacji x64: {0:N1} MB" -f $size | Tee-Object -Append $env:GITHUB_STEP_SUMMARY
           Get-ChildItem publish/x64 -Recurse -File | Sort-Object Length -Descending | Select-Object -First 25 Name, Length | Format-Table
 
-      - name: Uruchomienie
+      # Fałszywy Docker zajmuje pipe docker_engine, więc usługa Dockera z runnera musi go zwolnić.
+      - name: Klikanie aplikacji na pulpicie
+        env:
+          DOCKTRAY_EXE: ${{ github.workspace }}/publish/x64/DockTray.exe
+          DOCKTRAY_ARTIFACTS: ${{ github.workspace }}/artifacts
         run: |
-          $app = Start-Process publish/x64/DockTray.exe -PassThru
-          Start-Sleep 8
-          ./scripts/Screenshot.ps1 -Path artifacts/start.png
-          if ($app.HasExited) { throw "Aplikacja zakończyła się z kodem $($app.ExitCode)." }
-          Stop-Process $app
+          Stop-Service docker -ErrorAction SilentlyContinue
+          Set-DisplayResolution -Width 1920 -Height 1080 -Force -ErrorAction Continue
+          dotnet test --project tests/DockTray.UiTests -c Release
 
       - uses: actions/upload-artifact@v7
         if: always()
