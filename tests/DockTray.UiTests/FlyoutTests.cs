@@ -259,12 +259,18 @@ public sealed class FlyoutTests : IAsyncLifetime
     {
         Desktop.Press(Keys.LWin, Keys.N);
         var center = app.WaitFor(FindNotificationCenter, "centrum powiadomień");
-        if (center.FindFirst(TreeScope.Descendants, new PropertyCondition(AutomationElement.NameProperty, "Do not disturb is on")) is not null)
+
+        // Treść centrum dorysowuje się chwilę po jego otwarciu.
+        Thread.Sleep(1500);
+        if (IsQuiet())
         {
             Desktop.Click(center.FindFirst(TreeScope.Descendants, new PropertyCondition(AutomationElement.AutomationIdProperty, "DoNotDisturbButton")));
-            Thread.Sleep(500);
+            app.WaitFor(() => IsQuiet() ? null : "wyłączony", "wyłączenie trybu „Nie przeszkadzać”");
         }
 
+        bool IsQuiet() => center.FindFirst(TreeScope.Descendants, new PropertyCondition(AutomationElement.NameProperty, "Do not disturb is on")) is not null;
+
+        Desktop.Screenshot("13-centrum-powiadomien");
         Desktop.Press(Keys.Escape);
         Thread.Sleep(500);
     }
