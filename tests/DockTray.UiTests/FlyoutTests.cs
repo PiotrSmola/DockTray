@@ -39,7 +39,8 @@ public sealed class FlyoutTests : IAsyncLifetime
 
         // Najechanie pokazuje przyciski zamiast portu.
         Desktop.MoveTo(app.FindNamed("Kontener web, działa", ControlType.ListItem));
-        app.FindNamed("Pokaż logi", ControlType.Button);
+        var row = app.FindNamed("Kontener web, działa", ControlType.ListItem).Current.BoundingRectangle;
+        Assert.True(row.Contains(app.FindNamed("Pokaż logi", ControlType.Button).Current.BoundingRectangle), "Przyciski są w innym wierszu.");
         Shot(app, "02-najechanie");
 
         Desktop.Click(app.FindNamed("Kontener mail, zatrzymany", ControlType.Button));
@@ -183,6 +184,37 @@ public sealed class FlyoutTests : IAsyncLifetime
         Desktop.Press(Keys.Escape);
         Desktop.Press(Keys.Escape);
         app.WaitUntilClosed();
+
+        // Diagnostyka: wyłączenie „Nie przeszkadzać” i zwykły dymek systemowy do porównania.
+        Desktop.Press(Keys.LWin, Keys.N);
+        Thread.Sleep(1500);
+        var center = AutomationElement.FocusedElement;
+        while (TreeWalker.ControlViewWalker.GetParent(center) is { } parent && parent != AutomationElement.RootElement)
+        {
+            center = parent;
+        }
+
+        var controls = center.FindAll(TreeScope.Descendants, Condition.TrueCondition).Cast<AutomationElement>().ToList();
+        File.WriteAllLines(Path.Combine(Desktop.ArtifactsDirectory, "centrum.txt"), controls.Select(c => $"{c.Current.ControlType.ProgrammaticName} [{c.Current.AutomationId}] {c.Current.Name}"));
+        if (controls.FirstOrDefault(c => c.Current.ControlType == ControlType.Button && c.Current.Name.Contains("disturb", StringComparison.OrdinalIgnoreCase)) is { } bell)
+        {
+            Desktop.Click(bell);
+        }
+
+        Thread.Sleep(500);
+        Desktop.Press(Keys.Escape);
+        Thread.Sleep(500);
+        using (var control = new NotifyIcon { Icon = System.Drawing.SystemIcons.Information, Visible = true })
+        {
+            control.ShowBalloonTip(5000, "Kontrola", "Zwykły dymek systemowy", ToolTipIcon.Warning);
+            var end = DateTime.UtcNow.AddSeconds(3);
+            while (DateTime.UtcNow < end)
+            {
+                Application.DoEvents();
+            }
+
+            Desktop.Screenshot("13-kontrola");
+        }
 
         _docker.Die(_docker.Find("minio"), 1);
         Thread.Sleep(2500);
