@@ -185,46 +185,10 @@ public sealed class FlyoutTests : IAsyncLifetime
         Desktop.Press(Keys.Escape);
         app.WaitUntilClosed();
 
-        // Diagnostyka: wyłączenie „Nie przeszkadzać” i zwykły dymek systemowy do porównania.
-        Desktop.Press(Keys.LWin, Keys.N);
-        Thread.Sleep(1500);
-        var center = AutomationElement.FocusedElement;
-        while (TreeWalker.ControlViewWalker.GetParent(center) is { } parent && parent != AutomationElement.RootElement)
-        {
-            center = parent;
-        }
-
-        var controls = center.FindAll(TreeScope.Descendants, Condition.TrueCondition).Cast<AutomationElement>().ToList();
-        File.WriteAllLines(Path.Combine(Desktop.ArtifactsDirectory, "centrum.txt"), controls.Select(c => $"{c.Current.ControlType.ProgrammaticName} [{c.Current.AutomationId}] {c.Current.Name}"));
-        if (controls.FirstOrDefault(c => c.Current.ControlType == ControlType.Button && c.Current.Name.Contains("disturb", StringComparison.OrdinalIgnoreCase)) is { } bell)
-        {
-            Desktop.Click(bell);
-        }
-
-        Thread.Sleep(500);
-        Desktop.Press(Keys.Escape);
-        Thread.Sleep(500);
-        using (var control = new NotifyIcon { Icon = System.Drawing.SystemIcons.Information, Visible = true })
-        {
-            control.ShowBalloonTip(5000, "Kontrola", "Zwykły dymek systemowy", ToolTipIcon.Warning);
-            var end = DateTime.UtcNow.AddSeconds(3);
-            while (DateTime.UtcNow < end)
-            {
-                Application.DoEvents();
-            }
-
-            Desktop.Screenshot("13-kontrola");
-        }
-
+        TurnOffDoNotDisturb(app);
         _docker.Die(_docker.Find("minio"), 1);
-        Thread.Sleep(2500);
+        app.WaitFor(() => FindOnDesktop("Kontener minio padł"), "powiadomienie o awarii");
         Desktop.Screenshot("13-powiadomienie");
-
-        // Na serwerze powiadomienia są wyciszone, ale trafiają do centrum powiadomień.
-        Desktop.Press(Keys.LWin, Keys.N);
-        Thread.Sleep(1500);
-        Desktop.Screenshot("13-centrum-powiadomien");
-        Desktop.Press(Keys.Escape);
         Assert.DoesNotContain("Nieobsłużony", app.ReadLog());
     }
 
@@ -278,6 +242,28 @@ public sealed class FlyoutTests : IAsyncLifetime
         File.Copy(Path.Combine(source, "DockTray.FakeDocker.exe"), Path.Combine(bin, "docker.exe"), overwrite: true);
         File.WriteAllBytes(Path.Combine(desktop, "Docker Desktop.exe"), []);
     }
+
+    /// <summary>Windows Server ma ten tryb włączony od początku i chowa powiadomienia.</summary>
+    private static void TurnOffDoNotDisturb(DockTrayApp app)
+    {
+        Desktop.Press(Keys.LWin, Keys.N);
+        app.WaitFor(() => FindOnDesktop("Notifications"), "centrum powiadomień");
+        if (FindOnDesktop("Do not disturb is on") is not null)
+        {
+            Desktop.Click(FindOnDesktop("Do Not Disturb")!);
+            Thread.Sleep(500);
+        }
+
+        Desktop.Press(Keys.Escape);
+        Thread.Sleep(500);
+    }
+
+    /// <summary>Szuka po nazwie w oknach systemu: centrum powiadomień i samych powiadomieniach.</summary>
+    private static AutomationElement? FindOnDesktop(string name) => AutomationElement.RootElement
+        .FindAll(TreeScope.Children, new PropertyCondition(AutomationElement.ClassNameProperty, "Windows.UI.Core.CoreWindow"))
+        .Cast<AutomationElement>()
+        .Select(w => w.FindFirst(TreeScope.Descendants, new PropertyCondition(AutomationElement.NameProperty, name)))
+        .FirstOrDefault(e => e is not null);
 
     // Menu są osobnymi oknami, poza drzewem flyoutu.
     private static AutomationElement? FindAnywhere(string name) => AutomationElement.RootElement
