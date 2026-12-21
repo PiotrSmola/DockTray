@@ -1,0 +1,34 @@
+name: Pomiary
+
+# Pamięć, procesor i czas otwarcia na prawdziwym pulpicie Windows. Trwa kilkanaście minut, więc tylko ręcznie.
+on: workflow_dispatch
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+
+      - run: dotnet publish src/DockTray.App -c Release -r win-x64 -p:Platform=x64 -o publish/win-x64
+
+      - name: Pomiary
+        env:
+          DOCKTRAY_EXE: ${{ github.workspace }}/publish/win-x64/DockTray.exe
+          DOCKTRAY_ARTIFACTS: ${{ github.workspace }}/artifacts
+        run: |
+          dotnet test --project tests/DockTray.UiTests -c Release -- --filter-trait "Category=Measurement"
+          Get-Content artifacts/pomiary.md | Tee-Object -Append $env:GITHUB_STEP_SUMMARY
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: pomiary
+          path: artifacts

@@ -32,6 +32,24 @@ internal sealed class DockTrayApp : IDisposable
 
     public string DataDirectory { get; }
 
+    public double PrivateMegabytes
+    {
+        get
+        {
+            _process.Refresh();
+            return _process.PrivateMemorySize64 / 1024d / 1024d;
+        }
+    }
+
+    public TimeSpan ProcessorTime
+    {
+        get
+        {
+            _process.Refresh();
+            return _process.TotalProcessorTime;
+        }
+    }
+
     public string Settings => File.ReadAllText(Path.Combine(DataDirectory, "settings.json"));
 
     public AutomationElement? Flyout => AutomationElement.RootElement.FindFirst(

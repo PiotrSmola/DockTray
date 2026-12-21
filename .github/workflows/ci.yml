@@ -66,7 +66,7 @@ jobs:
         run: |
           Stop-Service docker -ErrorAction SilentlyContinue
           Set-DisplayResolution -Width 1920 -Height 1080 -Force -ErrorAction Continue
-          dotnet test --project tests/DockTray.UiTests -c Release -- --filter-not-trait "Category=Installer"
+          dotnet test --project tests/DockTray.UiTests -c Release -- --filter-not-trait "Category=Installer" --filter-not-trait "Category=Measurement"
 
       - name: Instalacja, aktualizacja i odinstalowanie
         env:
