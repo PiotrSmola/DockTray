@@ -43,7 +43,7 @@ internal sealed class TrayApplication : IPlatformServices
         NativeMenuTheme.FollowSystem();
         _window = new MessageWindow();
         _window.MessageReceived += OnMessage;
-        _tray = new TrayIcon(_window);
+        _tray = new TrayIcon(_window, logger);
         _host = new DockTrayHost(this, updates, logger);
         _flyout = new FlyoutController(_host.Flyout, _tray, _ui);
         _host.Flyout.TrayChanged += UpdateTray;

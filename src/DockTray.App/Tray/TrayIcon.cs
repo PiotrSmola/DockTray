@@ -2,6 +2,7 @@ using System.Runtime.InteropServices;
 using DockTray.App.Interop;
 using DockTray.App.Platform;
 using DockTray.Core.State;
+using Microsoft.Extensions.Logging;
 using Windows.Win32;
 using Windows.Win32.Foundation;
 using Windows.Win32.UI.Shell;
@@ -18,6 +19,7 @@ internal sealed unsafe partial class TrayIcon : IDisposable
     private static readonly Guid s_guid = new("6f1d1c56-6a5e-4a43-9d1e-0b6c5a0c7a11");
 
     private readonly MessageWindow _window;
+    private readonly ILogger _logger;
     private readonly Dictionary<AggregateStatus, HICON> _icons = [];
     private AggregateStatus _status = AggregateStatus.EngineOff;
     private string _tooltip = "DockTray";
@@ -25,8 +27,9 @@ internal sealed unsafe partial class TrayIcon : IDisposable
     private bool _isLight = SystemTheme.IsLight;
     private int _iconSize;
 
-    public TrayIcon(MessageWindow window)
+    public TrayIcon(MessageWindow window, ILogger logger)
     {
+        _logger = logger;
         _window = window;
         Add();
     }
@@ -59,7 +62,10 @@ internal sealed unsafe partial class TrayIcon : IDisposable
         data.szInfoTitle = Trim(title, 63);
         data.szInfo = Trim(text, 255);
         data.dwInfoFlags = NOTIFY_ICON_INFOTIP_FLAGS.NIIF_WARNING;
-        PInvoke.Shell_NotifyIcon(NOTIFY_ICON_MESSAGE.NIM_MODIFY, in data);
+        if (!PInvoke.Shell_NotifyIcon(NOTIFY_ICON_MESSAGE.NIM_MODIFY, in data))
+        {
+            _logger.LogWarning("System odrzucił powiadomienie.");
+        }
     }
 
     /// <summary>Położenie ikony w pikselach ekranu; <c>null</c>, gdy jest schowana.</summary>
