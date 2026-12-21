@@ -506,7 +506,7 @@ public sealed partial class FlyoutViewModel : ObservableObject, IRowActions, IDi
         var names = failures.Select(f => _store.Current.Containers.FirstOrDefault(c => c.Name == f.ContainerName)?.ComposeService ?? f.ContainerName);
         ShowAlert(
             Texts.Format(titleTemplate, string.Join(", ", names)),
-            string.Join('\n', failures.Select(f => DockerErrorText.Humanize(f.Message, T)).Distinct()));
+            string.Join('\n', failures.Select(f => DockerErrorText.Humanize(f, T)).Distinct()));
     }
 
     /// <summary>Błąd przy zamkniętym flyoucie idzie jako powiadomienie, bo pasek nad listą nikt by nie zobaczył.</summary>

@@ -37,6 +37,7 @@ public sealed class EngineController
     private readonly Lock _gate = new();
     private readonly List<QueuedAction> _queue = [];
     private Task<EngineResult>? _start;
+    private TaskCompletionSource? _stop;
     private EngineOperation _operation;
 
     public EngineController(ContainerStore store, IEnginePlatform platform, ILogger logger, TimeSpan? startTimeout = null)
@@ -81,7 +82,7 @@ public sealed class EngineController
         }
     }
 
-    /// <summary>Uruchamia silnik i czeka, aż odpowie. Wywołanie w trakcie startu dołącza do trwającego.</summary>
+    /// <summary>Uruchamia silnik i czeka, aż odpowie. W trakcie startu dołącza do trwającego, a w trakcie zatrzymywania czeka na jego koniec.</summary>
     public Task<EngineResult> StartAsync(CancellationToken cancellationToken = default)
     {
         // Odczyt poza blokadą: ContainerStore woła nas pod swoją, więc odwrotna kolejność groziłaby zakleszczeniem.
@@ -94,14 +95,19 @@ public sealed class EngineController
                 return _start;
             }
 
-            if (engine == EngineState.Online)
+            if (_stop is null)
             {
-                return Task.FromResult(EngineResult.Ok);
+                if (engine == EngineState.Online)
+                {
+                    return Task.FromResult(EngineResult.Ok);
+                }
+
+                _operation = EngineOperation.Starting;
+                StartRequestedAt = DateTimeOffset.UtcNow;
             }
 
-            _operation = EngineOperation.Starting;
-            StartRequestedAt = DateTimeOffset.UtcNow;
-            _start = Task.Run(() => StartCoreAsync(cancellationToken), CancellationToken.None);
+            var stop = _stop?.Task ?? Task.CompletedTask;
+            _start = Task.Run(() => StartCoreAsync(stop, cancellationToken), CancellationToken.None);
         }
 
         Changed?.Invoke();
@@ -113,12 +119,13 @@ public sealed class EngineController
     {
         lock (_gate)
         {
-            if (_operation != EngineOperation.None)
+            if (_operation != EngineOperation.None || _start is { IsCompleted: false })
             {
                 return EngineResult.CommandFailed;
             }
 
             _operation = EngineOperation.Stopping;
+            _stop = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
             _queue.Clear();
         }
 
@@ -134,12 +141,26 @@ public sealed class EngineController
                 stopped = await _platform.ReleaseMemoryAsync(cancellationToken).ConfigureAwait(false);
             }
 
-            _store.Reconnect();
-            return stopped ? EngineResult.Ok : EngineResult.CommandFailed;
+            if (!stopped)
+            {
+                _store.Reconnect();
+                return EngineResult.CommandFailed;
+            }
+
+            _store.SetEngineStopped();
+            return EngineResult.Ok;
         }
         finally
         {
+            TaskCompletionSource? stop;
+            lock (_gate)
+            {
+                stop = _stop;
+                _stop = null;
+            }
+
             SetOperation(EngineOperation.None);
+            stop?.SetResult();
         }
     }
 
@@ -171,11 +192,15 @@ public sealed class EngineController
         Changed?.Invoke();
     }
 
-    private async Task<EngineResult> StartCoreAsync(CancellationToken cancellationToken)
+    private async Task<EngineResult> StartCoreAsync(Task stop, CancellationToken cancellationToken)
     {
         var result = EngineResult.CommandFailed;
         try
         {
+            await stop.ConfigureAwait(false);
+            StartRequestedAt ??= DateTimeOffset.UtcNow;
+            SetOperation(EngineOperation.Starting);
+
             _logger.LogInformation("Uruchamianie silnika Dockera.");
             _store.SetEngineStarting(true);
 
@@ -201,6 +226,9 @@ public sealed class EngineController
 
             StartRequestedAt = null;
             SetOperation(EngineOperation.None);
+
+            // Silnik, którego nie udało się zatrzymać, jest cały czas Online i nie zgłosi zmiany stanu.
+            OnStoreChanged(_store.Current);
         }
 
         return result;
@@ -216,7 +244,7 @@ public sealed class EngineController
         List<QueuedAction> ready;
         lock (_gate)
         {
-            if (_queue.Count == 0)
+            if (_queue.Count == 0 || _operation == EngineOperation.Stopping)
             {
                 return;
             }
