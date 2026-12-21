@@ -31,35 +31,25 @@ jobs:
     strategy:
       fail-fast: true
       matrix:
-        include:
-          - { rid: win-x64, channel: win, os: windows-latest }
-          - { rid: win-arm64, channel: win-arm64, os: windows-latest }
-          # Najstarsza wspierana wersja: program działa na systemach z takim samym lub nowszym glibc.
-          - { rid: linux-x64, channel: linux, os: ubuntu-22.04 }
-          - { rid: osx-arm64, channel: osx, os: macos-latest }
+        # Linux na najstarszej wspieranej wersji: program działa na systemach z takim samym lub nowszym glibc.
+        include: ${{ fromJSON((github.event_name == 'push' || inputs.macos)
+          && '[{"rid":"win-x64","channel":"win","os":"windows-latest"},{"rid":"win-arm64","channel":"win-arm64","os":"windows-latest"},{"rid":"linux-x64","channel":"linux","os":"ubuntu-22.04"},{"rid":"osx-arm64","channel":"osx","os":"macos-latest"}]'
+          || '[{"rid":"win-x64","channel":"win","os":"windows-latest"},{"rid":"win-arm64","channel":"win-arm64","os":"windows-latest"},{"rid":"linux-x64","channel":"linux","os":"ubuntu-22.04"}]') }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 40
     defaults:
       run:
         shell: pwsh
     steps:
-      - name: Pominięcie macOS
-        id: gate
-        env:
-          WANTED: ${{ matrix.rid != 'osx-arm64' || github.event_name == 'push' || inputs.macos }}
-        run: '"run=$env:WANTED" >> $env:GITHUB_OUTPUT'
-
       - uses: actions/checkout@v7
-        if: steps.gate.outputs.run == 'true'
 
       - uses: actions/setup-dotnet@v6
-        if: steps.gate.outputs.run == 'true'
         with:
           global-json-file: global.json
 
       # Poprzednie wydanie jest potrzebne do paczki różnicowej; przy pierwszym wydaniu go nie ma.
       - name: Poprzednie wydanie
-        if: steps.gate.outputs.run == 'true' && github.event_name == 'push'
+        if: github.event_name == 'push'
         continue-on-error: true
         env:
           TOKEN: ${{ github.token }}
@@ -68,14 +58,12 @@ jobs:
           vpk download github --repoUrl "https://github.com/$env:GITHUB_REPOSITORY" --channel ${{ matrix.channel }} --token $env:TOKEN
 
       - name: Budowanie i pakowanie
-        if: steps.gate.outputs.run == 'true'
         run: |
           if (-not (Get-Command vpk -ErrorAction SilentlyContinue)) { dotnet tool install -g vpk --version $env:VPK_VERSION }
           if ($IsLinux) { sudo apt-get install -y -q squashfs-tools }
           ./packaging/pack.ps1 -Rid ${{ matrix.rid }} -Version $env:VERSION.TrimStart('v')
 
       - uses: actions/upload-artifact@v7
-        if: steps.gate.outputs.run == 'true'
         with:
           name: wydanie-${{ matrix.channel }}
           path: Releases/*
