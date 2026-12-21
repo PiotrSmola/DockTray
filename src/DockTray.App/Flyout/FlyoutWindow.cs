@@ -5,6 +5,7 @@ using Microsoft.UI.Composition;
 using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Hosting;
+using Microsoft.UI.Xaml.Media;
 using Windows.UI.ViewManagement;
 using Windows.Win32;
 using Windows.Win32.Foundation;
@@ -54,7 +55,9 @@ internal sealed partial class FlyoutWindow : Window
         _backdrop.SetTheme(isLight);
     }
 
-    public void ShowAt(FlyoutPlacement placement)
+    /// <param name="placement">Miejsce przy ikonie.</param>
+    /// <param name="onVisible">Wywoływane, gdy pierwsza klatka jest na ekranie.</param>
+    public void ShowAt(FlyoutPlacement placement, Action onVisible)
     {
         _placement = placement;
         _sizer.MaxContentHeight = placement.MaxHeight;
@@ -65,10 +68,20 @@ internal sealed partial class FlyoutWindow : Window
         Resize();
 
         ApplyFrame();
-        PrepareAnimation(placement.Edge);
+        // Okno pokazane przed narysowaniem treści miga na czarno, więc do pierwszej klatki DWM go nie wyświetla.
+        SetCloaked(true);
         AppWindow.Show();
+        CompositionTarget.Rendered += OnFirstFrame;
         PInvoke.SetForegroundWindow(_handle);
         _view.FocusFirst();
+
+        void OnFirstFrame(object? sender, RenderedEventArgs e)
+        {
+            CompositionTarget.Rendered -= OnFirstFrame;
+            StartAnimation(placement.Edge);
+            SetCloaked(false);
+            onVisible();
+        }
     }
 
     public void Hide() => AppWindow.Hide();
@@ -118,7 +131,13 @@ internal sealed partial class FlyoutWindow : Window
         PInvoke.DwmSetWindowAttribute(_handle, DWMWINDOWATTRIBUTE.DWMWA_WINDOW_CORNER_PREFERENCE, &corner, sizeof(DWM_WINDOW_CORNER_PREFERENCE));
     }
 
-    private void PrepareAnimation(TaskbarEdge edge)
+    private unsafe void SetCloaked(bool isCloaked)
+    {
+        BOOL value = isCloaked;
+        PInvoke.DwmSetWindowAttribute(_handle, DWMWINDOWATTRIBUTE.DWMWA_CLOAK, &value, (uint)sizeof(BOOL));
+    }
+
+    private void StartAnimation(TaskbarEdge edge)
     {
         ElementCompositionPreview.SetIsTranslationEnabled(_view, true);
         var visual = ElementCompositionPreview.GetElementVisual(_view);

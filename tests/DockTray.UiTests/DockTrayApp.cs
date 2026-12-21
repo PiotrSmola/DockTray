@@ -52,7 +52,14 @@ internal sealed class DockTrayApp : IDisposable
         return Process.Start(info)!;
     }
 
-    public AutomationElement WaitForFlyout() => WaitFor(() => Flyout, "flyout");
+    public AutomationElement WaitForFlyout()
+    {
+        var flyout = WaitFor(() => Flyout, "flyout");
+
+        // Drzewo UI Automation istnieje, zanim okno się narysuje i wjedzie na miejsce.
+        Thread.Sleep(600);
+        return flyout;
+    }
 
     public void WaitUntilClosed() => WaitFor(() => Flyout is null ? "zamknięty" : null, "zamknięcie flyoutu");
 
@@ -109,7 +116,7 @@ internal sealed class DockTrayApp : IDisposable
             Thread.Sleep(50);
         }
 
-        Desktop.Screenshot("blad");
+        Desktop.Screenshot("blad-" + DateTime.Now.ToString("HHmmss"));
         Assert.Fail($"Nie doczekałem się: {what}\n{Dump()}\n{ReadLog()}");
         throw new UnreachableException();
     }

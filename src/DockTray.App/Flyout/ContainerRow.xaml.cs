@@ -52,50 +52,6 @@ public sealed partial class ContainerRow : UserControl
         UpdateActions();
     }
 
-    public MenuFlyout CreateMenu()
-    {
-        var menu = new MenuFlyout();
-        if (_row is not { } row)
-        {
-            return menu;
-        }
-
-        Add(row.PinLabel, "\uE718", row.TogglePinCommand);
-        Add(T.Hide, "\uED1A", row.HideCommand);
-        if (row.IsLive)
-        {
-            menu.Items.Add(new MenuFlyoutSeparator());
-            Add(T.Restart, "\uE72C", row.RestartCommand);
-            if (row.CanOpenBrowser)
-            {
-                Add(T.OpenInBrowser, "\uE774", row.OpenBrowserCommand);
-            }
-
-            Add(T.ShowLogs, "\uE756", row.ShowLogsCommand);
-        }
-
-        menu.Items.Add(new MenuFlyoutSeparator());
-        if (row.IsLive)
-        {
-            Add(T.CopyId, "\uE8C8", row.CopyIdCommand);
-        }
-
-        Add(T.CopyName, "\uE8C8", row.CopyNameCommand);
-        if (row.HasFolder)
-        {
-            Add(T.OpenProjectFolder, "\uE838", row.OpenFolderCommand);
-        }
-
-        return menu;
-
-        void Add(string text, string glyph, System.Windows.Input.ICommand command)
-        {
-            var item = new MenuFlyoutItem { Text = text, Icon = new FontIcon { Glyph = glyph } };
-            item.Click += (_, _) => command.Execute(null);
-            menu.Items.Add(item);
-        }
-    }
-
     protected override void OnPointerEntered(PointerRoutedEventArgs e)
     {
         base.OnPointerEntered(e);
@@ -147,7 +103,7 @@ public sealed partial class ContainerRow : UserControl
             case nameof(ContainerRowViewModel.AutomationName):
                 RowAutomation.Publish(this, _row!.AutomationName);
                 break;
-            case nameof(ContainerRowViewModel.IsLive) or nameof(ContainerRowViewModel.IsBusy) or nameof(ContainerRowViewModel.HasPort) or nameof(ContainerRowViewModel.CanOpenBrowser):
+            case nameof(ContainerRowViewModel.HasActions) or nameof(ContainerRowViewModel.HasPort) or nameof(ContainerRowViewModel.CanOpenBrowser):
                 UpdateActions();
                 break;
         }
@@ -155,7 +111,7 @@ public sealed partial class ContainerRow : UserControl
 
     private void UpdateActions()
     {
-        var showActions = (_isPointerOver || _isFocused) && _row is { IsLive: true, IsBusy: false };
+        var showActions = (_isPointerOver || _isFocused) && _row?.HasActions == true;
         Actions.Visibility = showActions ? Visibility.Visible : Visibility.Collapsed;
         BrowserButton.Visibility = _row?.CanOpenBrowser == true ? Visibility.Visible : Visibility.Collapsed;
         PortChip.Visibility = !showActions && _row?.HasPort == true ? Visibility.Visible : Visibility.Collapsed;

@@ -3,7 +3,6 @@ using DockTray.App.Tray;
 using DockTray.Presentation.Flyout;
 using Microsoft.UI.Dispatching;
 using Microsoft.UI.Xaml;
-using Microsoft.UI.Xaml.Media;
 
 namespace DockTray.App.Flyout;
 
@@ -61,14 +60,8 @@ internal sealed class FlyoutController
         }
 
         _viewModel.OnOpened();
-        CompositionTarget.Rendered += OnFirstFrame;
-        _window.ShowAt(FlyoutPlacement.Find(_tray.GetBounds()));
-
-        void OnFirstFrame(object? sender, RenderedEventArgs e)
-        {
-            CompositionTarget.Rendered -= OnFirstFrame;
-            App.Log($"Flyout otwarty w {Stopwatch.GetElapsedTime(started).TotalMilliseconds:0} ms ({(isCold ? "nowe okno" : "gotowe okno")}).");
-        }
+        _window.ShowAt(FlyoutPlacement.Find(_tray.GetBounds()), () =>
+            App.Log($"Flyout otwarty w {Stopwatch.GetElapsedTime(started).TotalMilliseconds:0} ms ({(isCold ? "nowe okno" : "gotowe okno")})."));
     }
 
     public void Hide()
