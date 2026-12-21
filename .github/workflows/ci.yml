@@ -1,0 +1,50 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  windows:
+    name: Windows (AOT)
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+
+      # Ostrzeżenia trimmera i AOT (IL2xxx/IL3xxx) są błędami przez TreatWarningsAsErrors.
+      - name: Publikacja x64
+        run: dotnet publish src/DockTray.App -c Release -r win-x64 -p:Platform=x64 -o publish/x64
+
+      - name: Rozmiar publikacji
+        run: |
+          $size = (Get-ChildItem publish/x64 -Recurse -File | Where-Object Extension -ne '.pdb' | Measure-Object Length -Sum).Sum / 1MB
+          "Rozmiar publikacji x64: {0:N1} MB" -f $size | Tee-Object -Append $env:GITHUB_STEP_SUMMARY
+          Get-ChildItem publish/x64 -Recurse -File | Sort-Object Length -Descending | Select-Object -First 25 Name, Length | Format-Table
+
+      - name: Uruchomienie
+        run: |
+          $app = Start-Process publish/x64/DockTray.exe -PassThru
+          Start-Sleep 8
+          ./scripts/Screenshot.ps1 -Path artifacts/start.png
+          if ($app.HasExited) { throw "Aplikacja zakończyła się z kodem $($app.ExitCode)." }
+          Stop-Process $app
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: zrzuty-windows
+          path: artifacts
+          if-no-files-found: ignore
