@@ -190,15 +190,9 @@ public class RaceTests
         await h.Server.DisposeAsync();
         await h.UntilAsync(s => s.Engine == EngineState.Offline);
         var second = duringGap() as FakeContainer;
-        var server = FakeDockerServer.OnPipe(h.PipeName);
+        var server = second is null ? FakeDockerServer.OnPipe(h.PipeName, container) : FakeDockerServer.OnPipe(h.PipeName, container, second);
         h.Server = server;
-        server.Add(container);
-        if (second is not null)
-        {
-            server.Add(second);
-        }
-
-        await h.UntilAsync(s => s.Engine == EngineState.Online && s.Containers.Length == (second is null ? 1 : 2));
+        await h.UntilAsync(s => s.Engine == EngineState.Online);
         while (server.EventSubscribers == 0)
         {
             await Task.Delay(5);
