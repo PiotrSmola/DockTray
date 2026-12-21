@@ -252,7 +252,7 @@
           <ColumnDefinition Width="Auto" />
         </Grid.ColumnDefinitions>
         <FontIcon Glyph="&#xE896;" FontSize="16" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
-        <TextBlock Grid.Column="1" VerticalAlignment="Center" Text="{x:Bind Vm.UpdateText, Mode=OneWay}" Style="{StaticResource DtTitleStyle}" />
+        <TextBlock Grid.Column="1" VerticalAlignment="Center" Text="{x:Bind Vm.UpdateText, Mode=OneWay}" TextWrapping="Wrap" Style="{StaticResource DtTitleStyle}" />
         <Button
             Grid.Column="2"
             MinHeight="28"
