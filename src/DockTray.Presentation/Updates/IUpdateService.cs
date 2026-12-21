@@ -10,6 +10,6 @@ public interface IUpdateService
     /// <summary>Szuka nowej wersji i pobiera ją. Zwraca numer pobranej wersji albo <c>null</c>, gdy nie ma nowszej.</summary>
     Task<string?> CheckAndDownloadAsync(bool includeBeta, CancellationToken cancellationToken);
 
-    /// <summary>Instaluje pobraną wersję i uruchamia aplikację od nowa.</summary>
-    void ApplyAndRestart();
+    /// <summary>Instaluje pobraną wersję, gdy tylko ten proces się skończy, i uruchamia ją.</summary>
+    void ApplyWhenClosed();
 }

@@ -35,12 +35,12 @@ public sealed class FlyoutTests : IAsyncLifetime
         var flyout = app.WaitForFlyout();
         app.FindNamed("Kontener web, działa", ControlType.Button);
         Assert.Equal("Działa · 5 z 9 kontenerów", app.Find("EngineStatus").Current.Name);
-        Shot(app, "01-lista-ciemna");
+        app.Screenshot("01-lista-ciemna");
 
         // Najechanie pokazuje przyciski zamiast portu.
         Desktop.MoveTo(app.FindNamed("Kontener web, działa", ControlType.ListItem));
         app.FindNamed("Pokaż logi", ControlType.Button);
-        Shot(app, "02-najechanie");
+        app.Screenshot("02-najechanie");
 
         Desktop.Click(app.FindNamed("Kontener mail, zatrzymany", ControlType.Button));
         app.FindNamed("Kontener mail, działa", ControlType.Button);
@@ -48,13 +48,13 @@ public sealed class FlyoutTests : IAsyncLifetime
 
         // Zatrzymanie całego projektu: w trakcie widać kręciołek, potem przełącznik wyłączony.
         Desktop.Click(app.FindNamed("Projekt sklep, działa 3 z 3", ControlType.Button));
-        Shot(app, "03-zatrzymywanie");
+        app.Screenshot("03-zatrzymywanie");
         app.FindNamed("Projekt sklep, działa 0 z 3", ControlType.Button);
 
         Desktop.Press(Keys.End);
         Desktop.Click(app.FindNamed("Kontener postgres-test, zakończony (kod 1)", ControlType.Button));
         app.WaitFor(() => app.Flyout?.FindFirst(TreeScope.Descendants, new PropertyCondition(AutomationElement.NameProperty, "Nie udało się uruchomić „postgres-test”")), "pasek błędu");
-        Shot(app, "04-blad");
+        app.Screenshot("04-blad");
         Assert.Contains("Port 5432 jest już zajęty przez inny proces.", app.Dump());
         Assert.DoesNotContain("Nieobsłużony", app.ReadLog());
     }
@@ -75,12 +75,12 @@ public sealed class FlyoutTests : IAsyncLifetime
         Desktop.Press(Keys.Down);
         Desktop.Press(Keys.Enter);
         app.WaitFor(() => app.Settings.Contains("\"blog\"") ? "zwinięty" : null, "zapis zwinięcia projektu");
-        Shot(app, "05-klawiatura");
+        app.Screenshot("05-klawiatura");
         Desktop.Press(Keys.Enter);
 
         Desktop.Click(app.FindNamed("Kontener web, działa", ControlType.ListItem), right: true);
         app.WaitFor(() => FindAnywhere("Kopiuj ID"), "menu wiersza");
-        Shot(app, "06-menu-wiersza");
+        app.Screenshot("06-menu-wiersza");
         Desktop.Click(FindAnywhere("Przypnij")!);
         app.WaitFor(() => app.Settings.Contains("blog/web") ? "przypięty" : null, "zapis przypięcia");
 
@@ -90,7 +90,7 @@ public sealed class FlyoutTests : IAsyncLifetime
         Desktop.Press(Keys.D);
         app.WaitFor(() => app.Flyout!.FindFirst(TreeScope.Descendants, new PropertyCondition(AutomationElement.NameProperty, "Kontener web, działa")) is null ? "przefiltrowane" : null, "filtrowanie");
         app.FindNamed("Kontener cache, działa", ControlType.Button);
-        Shot(app, "07-wyszukiwanie");
+        app.Screenshot("07-wyszukiwanie");
 
         // Pierwszy Esc czyści pole, drugi zamyka.
         Desktop.Press(Keys.Escape);
@@ -156,16 +156,16 @@ public sealed class FlyoutTests : IAsyncLifetime
 
         Desktop.Click(app.Find("SettingsButton"));
         app.Find("BackButton");
-        Shot(app, "09-ustawienia");
+        app.Screenshot("09-ustawienia");
         var showStopped = app.Find("ShowStopped");
-        ((ScrollItemPattern?)TryPattern(showStopped, ScrollItemPattern.Pattern))?.ScrollIntoView();
+        DockTrayApp.ScrollIntoView(showStopped);
         Desktop.Click(app.Find("ShowStopped"));
         app.WaitFor(() => app.Settings.Contains("\"showStopped\": false") ? "zapisane" : null, "zapis ustawienia");
 
         var hotkey = app.Find("ChangeHotkeyButton");
-        ((ScrollItemPattern?)TryPattern(hotkey, ScrollItemPattern.Pattern))?.ScrollIntoView();
+        DockTrayApp.ScrollIntoView(hotkey);
         Thread.Sleep(200);
-        Shot(app, "10-ustawienia-dol");
+        app.Screenshot("10-ustawienia-dol");
         Desktop.Click(app.Find("ChangeHotkeyButton"));
         Desktop.Press(Keys.ControlKey, Keys.Menu, Keys.J);
         app.WaitFor(() => app.Settings.Contains("Ctrl\\u002BAlt\\u002BJ") || app.Settings.Contains("Ctrl+Alt+J") ? "zapisany" : null, "nowy skrót");
@@ -176,10 +176,10 @@ public sealed class FlyoutTests : IAsyncLifetime
 
         SetTheme(light: true);
         Thread.Sleep(800);
-        Shot(app, "11-lista-jasna");
+        app.Screenshot("11-lista-jasna");
         Desktop.Click(app.Find("SettingsButton"));
         app.Find("BackButton");
-        Shot(app, "12-ustawienia-jasne");
+        app.Screenshot("12-ustawienia-jasne");
         Desktop.Press(Keys.Escape);
         Desktop.Press(Keys.Escape);
         app.WaitUntilClosed();
@@ -214,21 +214,21 @@ public sealed class FlyoutTests : IAsyncLifetime
         using var app = new DockTrayApp(null, known);
         app.WaitForFlyout();
         app.WaitFor(() => app.Find("MessageTitle").Current.Name == "Docker nie działa" ? "tak" : null, "ekran wyłączonego silnika");
-        Shot(app, "14-silnik-wylaczony");
+        app.Screenshot("14-silnik-wylaczony");
 
         Desktop.Click(app.Find("LastKnownButton"));
         Desktop.Click(app.FindNamed("Projekt sklep, działa 0 z 2", ControlType.Button));
         app.WaitFor(() => app.Find("EngineStatus").Current.Name == "Uruchamianie…" ? "tak" : null, "start silnika");
         await Task.Delay(1500);
-        Shot(app, "15-silnik-startuje");
+        app.Screenshot("15-silnik-startuje");
 
         app.FindNamed("Projekt sklep, działa 3 z 3", ControlType.Button);
         Desktop.Click(app.Find("MoreButton"));
         app.WaitFor(() => FindAnywhere("Zatrzymaj Docker"), "menu silnika");
-        Shot(app, "16-menu-silnika");
+        app.Screenshot("16-menu-silnika");
         Desktop.Click(FindAnywhere("Zatrzymaj Docker")!);
         app.Find("ConfirmationText");
-        Shot(app, "17-potwierdzenie");
+        app.Screenshot("17-potwierdzenie");
         Desktop.Click(app.Find("ConfirmButton"));
         app.WaitFor(() => app.Find("EngineStatus").Current.Name == "Nie działa" ? "tak" : null, "zatrzymanie silnika");
         Assert.DoesNotContain("Nieobsłużony", app.ReadLog());
@@ -246,16 +246,6 @@ public sealed class FlyoutTests : IAsyncLifetime
         File.Copy(Path.Combine(source, "DockTray.FakeDocker.exe"), Path.Combine(bin, "docker.exe"), overwrite: true);
         File.WriteAllBytes(Path.Combine(desktop, "Docker Desktop.exe"), []);
     }
-
-    private static void Shot(DockTrayApp app, string name)
-    {
-        // Animacje przełączników i zmiany rozmiaru okna trwają ułamek sekundy.
-        Thread.Sleep(400);
-        Desktop.Screenshot(name, app.Flyout?.Current.BoundingRectangle);
-    }
-
-    private static object? TryPattern(AutomationElement element, AutomationPattern pattern) =>
-        element.TryGetCurrentPattern(pattern, out var found) ? found : null;
 
     // Menu są osobnymi oknami, poza drzewem flyoutu.
     private static AutomationElement? FindAnywhere(string name) => AutomationElement.RootElement

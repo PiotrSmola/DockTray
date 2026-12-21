@@ -259,6 +259,7 @@
             Padding="12,3,12,4"
             FontSize="12"
             FontWeight="SemiBold"
+            AutomationProperties.AutomationId="UpdateButton"
             Style="{StaticResource AccentButtonStyle}"
             Click="OnUpdateClick"
             Content="{x:Bind Vm.T.RestartToUpdate, Mode=OneWay}" />
