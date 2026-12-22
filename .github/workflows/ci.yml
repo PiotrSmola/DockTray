@@ -1,7 +1,7 @@
 name: Diagnostyka
 on:
   push:
-    branches: [diag/powiadomienia]
+    branches: ["diag/**"]
 permissions:
   contents: read
 jobs:
