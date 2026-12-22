@@ -27,5 +27,8 @@ internal static class Program
 
     public static AppBuilder BuildAvaloniaApp() => AppBuilder.Configure<App>()
         .UsePlatformDetect()
-        .With(new MacOSPlatformOptions { ShowInDock = false });
+        .With(new MacOSPlatformOptions { ShowInDock = false })
+
+        // Okno jest małe i rzadko się zmienia, a sam sterownik OpenGL zajmuje więcej pamięci niż reszta programu.
+        .With(new X11PlatformOptions { RenderingMode = [X11RenderingMode.Software] });
 }

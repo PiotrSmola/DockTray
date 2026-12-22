@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using DockTray.App.Platform;
 using DockTray.App.Tray;
 using DockTray.Presentation.Flyout;
 using Microsoft.UI.Dispatching;
@@ -17,6 +18,7 @@ internal sealed class FlyoutController
 
     private readonly FlyoutViewModel _viewModel;
     private readonly TrayIcon _tray;
+    private readonly DispatcherQueue _ui;
     private readonly DispatcherQueueTimer _destroyTimer;
     private FlyoutWindow? _window;
     private long _hiddenAt;
@@ -25,6 +27,7 @@ internal sealed class FlyoutController
     {
         _viewModel = viewModel;
         _tray = tray;
+        _ui = ui;
         _destroyTimer = ui.CreateTimer();
         _destroyTimer.Interval = s_keepAlive;
         _destroyTimer.IsRepeating = false;
@@ -104,6 +107,7 @@ internal sealed class FlyoutController
             _window.AppWindow.Closing -= OnClosing;
             _window.Destroy();
             _window = null;
+            MemoryTrimmer.Trim(_ui);
         }
     }
 }
