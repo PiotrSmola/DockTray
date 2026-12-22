@@ -3,6 +3,9 @@ using System.Windows.Automation;
 
 namespace DockTray.UiTests;
 
+/// <summary>Zużycie zasobów w danej chwili: pamięć w MB, procesor w ms od startu procesu.</summary>
+internal sealed record ResourceUsage(double PrivateMemory, double WorkingSet, double Processor, int Handles, int GdiObjects, int UserObjects, int Threads);
+
 /// <summary>Uruchomiona aplikacja z własnym folderem danych.</summary>
 internal sealed class DockTrayApp : IDisposable
 {
@@ -32,21 +35,19 @@ internal sealed class DockTrayApp : IDisposable
 
     public string DataDirectory { get; }
 
-    public double PrivateMegabytes
+    public ResourceUsage Usage
     {
         get
         {
             _process.Refresh();
-            return _process.PrivateMemorySize64 / 1024d / 1024d;
-        }
-    }
-
-    public TimeSpan ProcessorTime
-    {
-        get
-        {
-            _process.Refresh();
-            return _process.TotalProcessorTime;
+            return new ResourceUsage(
+                _process.PrivateMemorySize64 / 1024d / 1024d,
+                _process.WorkingSet64 / 1024d / 1024d,
+                _process.TotalProcessorTime.TotalMilliseconds,
+                _process.HandleCount,
+                Desktop.GetGuiResources(_process.Handle, 0),
+                Desktop.GetGuiResources(_process.Handle, 1),
+                _process.Threads.Count);
         }
     }
 

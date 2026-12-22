@@ -94,6 +94,9 @@ internal static partial class Desktop
     internal static partial nint FindWindow(string? className, string? title);
 
     [LibraryImport("user32.dll")]
+    internal static partial int GetGuiResources(nint process, uint kind);
+
+    [LibraryImport("user32.dll")]
     internal static partial uint GetWindowThreadProcessId(nint window, out int processId);
 
     [LibraryImport("user32.dll", EntryPoint = "PostMessageW")]
