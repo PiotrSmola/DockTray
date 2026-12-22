@@ -41,7 +41,7 @@ public sealed partial class App : Application
 
     protected override void OnLaunched(LaunchActivatedEventArgs args)
     {
-        s_application = new TrayApplication(new VelopackUpdateService(), s_logger);
+        s_application = new TrayApplication(new UnsupportedUpdateService(), s_logger);
         s_application.Start();
 
         // Uruchomienie z menu Start ma coś pokazać; przy starcie z Windows zostaje sama ikona.

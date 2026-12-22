@@ -12,7 +12,7 @@ internal sealed class DockTrayApp : IDisposable
 
     private static readonly TimeSpan s_patience = TimeSpan.FromSeconds(15);
 
-    private Process _process;
+    private readonly Process _process;
 
     public DockTrayApp(string? dockerHost, string settingsJson, params string[] arguments)
     {
@@ -21,34 +21,10 @@ internal sealed class DockTrayApp : IDisposable
         _process = Launch(dockerHost, arguments);
     }
 
-    private DockTrayApp(Process process, string dataDirectory)
-    {
-        _process = process;
-        DataDirectory = dataDirectory;
-    }
-
     public static string Executable { get; } =
         Environment.GetEnvironmentVariable("DOCKTRAY_EXE") ?? throw new InvalidOperationException("Ustaw DOCKTRAY_EXE na ścieżkę opublikowanego DockTray.exe.");
 
     public string DataDirectory { get; }
-
-    public double PrivateMegabytes
-    {
-        get
-        {
-            _process.Refresh();
-            return _process.PrivateMemorySize64 / 1024d / 1024d;
-        }
-    }
-
-    public TimeSpan ProcessorTime
-    {
-        get
-        {
-            _process.Refresh();
-            return _process.TotalProcessorTime;
-        }
-    }
 
     public string Settings => File.ReadAllText(Path.Combine(DataDirectory, "settings.json"));
 
@@ -58,17 +34,6 @@ internal sealed class DockTrayApp : IDisposable
             new PropertyCondition(AutomationElement.ProcessIdProperty, _process.Id),
             new PropertyCondition(AutomationElement.NameProperty, "DockTray"),
             new PropertyCondition(AutomationElement.IsOffscreenProperty, false)));
-
-    /// <summary>Przejmuje kopię uruchomioną przez instalator.</summary>
-    public static DockTrayApp Attach(string dataDirectory) => new(FindProcess(exceptId: 0), dataDirectory);
-
-    /// <summary>Czeka, aż aktualizacja zastąpi proces nowym.</summary>
-    public void FollowRestart()
-    {
-        var old = _process;
-        _process = FindProcess(old.Id);
-        old.Dispose();
-    }
 
     public Process Launch(string? dockerHost, params string[] arguments)
     {
@@ -113,22 +78,6 @@ internal sealed class DockTrayApp : IDisposable
             new AndCondition(new PropertyCondition(AutomationElement.NameProperty, name), new PropertyCondition(AutomationElement.ControlTypeProperty, type))),
         $"{type.ProgrammaticName} „{name}”");
 
-    public static void ScrollIntoView(AutomationElement element)
-    {
-        if (element.TryGetCurrentPattern(ScrollItemPattern.Pattern, out var pattern))
-        {
-            ((ScrollItemPattern)pattern).ScrollIntoView();
-            Thread.Sleep(200);
-        }
-    }
-
-    public void Screenshot(string name)
-    {
-        // Animacje przełączników i zmiany rozmiaru okna trwają ułamek sekundy.
-        Thread.Sleep(400);
-        Desktop.Screenshot(name, Flyout?.Current.BoundingRectangle);
-    }
-
     /// <summary>Wszystkie nazwy elementów flyoutu – do komunikatu, gdy czegoś brakuje.</summary>
     public string Dump()
     {
@@ -149,7 +98,7 @@ internal sealed class DockTrayApp : IDisposable
         {
             if (_process.HasExited)
             {
-                Assert.Fail("Aplikacja się zakończyła.\n" + ReadLog());
+                Assert.Fail($"Aplikacja zakończyła się z kodem {_process.ExitCode}.\n{ReadLog()}");
             }
 
             try
@@ -199,28 +148,6 @@ internal sealed class DockTrayApp : IDisposable
 
         File.WriteAllText(Path.Combine(Desktop.ArtifactsDirectory, $"log-{DateTime.Now:HHmmss}.txt"), ReadLog());
         _process.Dispose();
-    }
-
-    private static Process FindProcess(int exceptId)
-    {
-        var watch = Stopwatch.StartNew();
-        while (watch.Elapsed < TimeSpan.FromSeconds(60))
-        {
-            // Po oknie, bo instalator uruchamia ten sam plik także na chwilę, ze swoimi argumentami.
-            if (Desktop.FindWindow("DockTray.MessageWindow", null) is var window && window != 0
-                && Desktop.GetWindowThreadProcessId(window, out var id) != 0 && id != exceptId)
-            {
-                var process = Process.GetProcessById(id);
-                Assert.Contains(@"\current\", process.MainModule!.FileName);
-                return process;
-            }
-
-            Thread.Sleep(100);
-        }
-
-        Desktop.Screenshot("blad-instalator");
-        Assert.Fail("Zainstalowana aplikacja się nie uruchomiła.");
-        throw new UnreachableException();
     }
 
     private static void PostTray(int notification, int x, int y)

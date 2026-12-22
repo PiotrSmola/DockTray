@@ -2,7 +2,6 @@ using System.Diagnostics;
 using DockTray.App.Tray;
 using DockTray.Presentation.Flyout;
 using Microsoft.UI.Dispatching;
-using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
 
 namespace DockTray.App.Flyout;
@@ -58,7 +57,6 @@ internal sealed class FlyoutController
         {
             _window = new FlyoutWindow(_viewModel);
             _window.Activated += OnActivated;
-            _window.AppWindow.Closing += OnClosing;
         }
 
         _viewModel.OnOpened();
@@ -89,19 +87,11 @@ internal sealed class FlyoutController
         }
     }
 
-    /// <summary>Alt+F4 ma schować flyout, a nie zniszczyć okno.</summary>
-    private void OnClosing(AppWindow sender, AppWindowClosingEventArgs args)
-    {
-        args.Cancel = true;
-        Hide();
-    }
-
     private void DestroyWindow()
     {
         if (_window is not null && !_viewModel.IsOpen)
         {
             _window.Activated -= OnActivated;
-            _window.AppWindow.Closing -= OnClosing;
             _window.Destroy();
             _window = null;
         }

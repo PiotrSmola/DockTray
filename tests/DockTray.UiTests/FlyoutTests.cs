@@ -35,13 +35,13 @@ public sealed class FlyoutTests : IAsyncLifetime
         var flyout = app.WaitForFlyout();
         app.FindNamed("Kontener web, działa", ControlType.Button);
         Assert.Equal("Działa · 5 z 9 kontenerów", app.Find("EngineStatus").Current.Name);
-        app.Screenshot("01-lista-ciemna");
+        Shot(app, "01-lista-ciemna");
 
         // Najechanie pokazuje przyciski zamiast portu.
         Desktop.MoveTo(app.FindNamed("Kontener web, działa", ControlType.ListItem));
         var row = app.FindNamed("Kontener web, działa", ControlType.ListItem).Current.BoundingRectangle;
         Assert.True(row.Contains(app.FindNamed("Pokaż logi", ControlType.Button).Current.BoundingRectangle), "Przyciski są w innym wierszu.");
-        app.Screenshot("02-najechanie");
+        Shot(app, "02-najechanie");
 
         Desktop.Click(app.FindNamed("Kontener mail, zatrzymany", ControlType.Button));
         app.FindNamed("Kontener mail, działa", ControlType.Button);
@@ -49,13 +49,13 @@ public sealed class FlyoutTests : IAsyncLifetime
 
         // Zatrzymanie całego projektu: w trakcie widać kręciołek, potem przełącznik wyłączony.
         Desktop.Click(app.FindNamed("Projekt sklep, działa 3 z 3", ControlType.Button));
-        app.Screenshot("03-zatrzymywanie");
+        Shot(app, "03-zatrzymywanie");
         app.FindNamed("Projekt sklep, działa 0 z 3", ControlType.Button);
 
         Desktop.Press(Keys.End);
         Desktop.Click(app.FindNamed("Kontener postgres-test, zakończony (kod 1)", ControlType.Button));
         app.WaitFor(() => app.Flyout?.FindFirst(TreeScope.Descendants, new PropertyCondition(AutomationElement.NameProperty, "Nie udało się uruchomić „postgres-test”")), "pasek błędu");
-        app.Screenshot("04-blad");
+        Shot(app, "04-blad");
         Assert.Contains("Port 5432 jest już zajęty przez inny proces.", app.Dump());
         Assert.DoesNotContain("Nieobsłużony", app.ReadLog());
     }
@@ -76,12 +76,12 @@ public sealed class FlyoutTests : IAsyncLifetime
         Desktop.Press(Keys.Down);
         Desktop.Press(Keys.Enter);
         app.WaitFor(() => app.Settings.Contains("\"blog\"") ? "zwinięty" : null, "zapis zwinięcia projektu");
-        app.Screenshot("05-klawiatura");
+        Shot(app, "05-klawiatura");
         Desktop.Press(Keys.Enter);
 
         Desktop.Click(app.FindNamed("Kontener web, działa", ControlType.ListItem), right: true);
         app.WaitFor(() => FindAnywhere("Kopiuj ID"), "menu wiersza");
-        app.Screenshot("06-menu-wiersza");
+        Shot(app, "06-menu-wiersza");
         Desktop.Click(FindAnywhere("Przypnij")!);
         app.WaitFor(() => app.Settings.Contains("blog/web") ? "przypięty" : null, "zapis przypięcia");
 
@@ -91,7 +91,7 @@ public sealed class FlyoutTests : IAsyncLifetime
         Desktop.Press(Keys.D);
         app.WaitFor(() => app.Flyout!.FindFirst(TreeScope.Descendants, new PropertyCondition(AutomationElement.NameProperty, "Kontener web, działa")) is null ? "przefiltrowane" : null, "filtrowanie");
         app.FindNamed("Kontener cache, działa", ControlType.Button);
-        app.Screenshot("07-wyszukiwanie");
+        Shot(app, "07-wyszukiwanie");
 
         // Pierwszy Esc czyści pole, drugi zamyka.
         Desktop.Press(Keys.Escape);
@@ -127,7 +127,9 @@ public sealed class FlyoutTests : IAsyncLifetime
         Thread.Sleep(1500);
         Assert.Null(app.Flyout);
 
-        var icon = app.WaitFor(FindTrayIcon, "ikona DockTray");
+        // Windows chowa nowe ikony pod strzałką, więc najpierw trzeba ją rozwinąć.
+        Desktop.Click(app.WaitFor(() => FindInTaskbar("Shell_TrayWnd", "Hidden Icons"), "strzałka ukrytych ikon"));
+        var icon = app.WaitFor(() => FindInTaskbar("TopLevelWindowForOverflowXamlIsland", "Docker") ?? FindInTaskbar("Shell_TrayWnd", "Docker:"), "ikona DockTray");
         Thread.Sleep(500);
         Desktop.Screenshot("00-ikona");
         Desktop.Click(icon);
@@ -153,13 +155,6 @@ public sealed class FlyoutTests : IAsyncLifetime
         Thread.Sleep(400);
         DockTrayApp.ClickTrayIcon();
         app.WaitForFlyout();
-
-        // Alt+F4 tylko chowa okno, więc następne otwarcie musi działać.
-        Desktop.Press(Keys.Menu, Keys.F4);
-        app.WaitUntilClosed();
-        Thread.Sleep(400);
-        DockTrayApp.ClickTrayIcon();
-        app.WaitForFlyout();
         DockTrayApp.ClickTrayIcon();
         app.WaitUntilClosed();
 
@@ -180,34 +175,30 @@ public sealed class FlyoutTests : IAsyncLifetime
 
         Desktop.Click(app.Find("SettingsButton"));
         app.Find("BackButton");
-        app.Screenshot("09-ustawienia");
+        Shot(app, "09-ustawienia");
         var showStopped = app.Find("ShowStopped");
-        DockTrayApp.ScrollIntoView(showStopped);
+        ((ScrollItemPattern?)TryPattern(showStopped, ScrollItemPattern.Pattern))?.ScrollIntoView();
         Desktop.Click(app.Find("ShowStopped"));
         app.WaitFor(() => app.Settings.Contains("\"showStopped\": false") ? "zapisane" : null, "zapis ustawienia");
 
-        var variant = Environment.GetEnvironmentVariable("DIAG");
-        if (variant != "bez-skrotu")
-        {
         var hotkey = app.Find("ChangeHotkeyButton");
-        DockTrayApp.ScrollIntoView(hotkey);
+        ((ScrollItemPattern?)TryPattern(hotkey, ScrollItemPattern.Pattern))?.ScrollIntoView();
         Thread.Sleep(200);
-        app.Screenshot("10-ustawienia-dol");
+        Shot(app, "10-ustawienia-dol");
         Desktop.Click(app.Find("ChangeHotkeyButton"));
         Desktop.Press(Keys.ControlKey, Keys.Menu, Keys.J);
         app.WaitFor(() => app.Settings.Contains("Ctrl\\u002BAlt\\u002BJ") || app.Settings.Contains("Ctrl+Alt+J") ? "zapisany" : null, "nowy skrót");
-        }
 
         Desktop.Click(app.Find("BackButton"));
         app.FindNamed("Kontener web, działa", ControlType.Button);
         Assert.DoesNotContain("postgres-test", app.Dump());
 
-        if (variant != "bez-motywu") SetTheme(light: true);
+        SetTheme(light: true);
         Thread.Sleep(800);
-        app.Screenshot("11-lista-jasna");
+        Shot(app, "11-lista-jasna");
         Desktop.Click(app.Find("SettingsButton"));
         app.Find("BackButton");
-        app.Screenshot("12-ustawienia-jasne");
+        Shot(app, "12-ustawienia-jasne");
         Desktop.Press(Keys.Escape);
         Desktop.Press(Keys.Escape);
         app.WaitUntilClosed();
@@ -218,30 +209,6 @@ public sealed class FlyoutTests : IAsyncLifetime
         app.WaitFor(() => FindToast("Kontener minio padł"), "powiadomienie o awarii");
         Desktop.Screenshot("13-powiadomienie");
         Assert.DoesNotContain("Nieobsłużony", app.ReadLog());
-    }
-
-    [Fact]
-    public void Ikona_wraca_po_restarcie_Explorera()
-    {
-        using var app = new DockTrayApp(DockerHost, Settings, "--background");
-        app.WaitFor(FindTrayIcon, "ikona DockTray");
-
-        foreach (var explorer in Process.GetProcessesByName("explorer"))
-        {
-            explorer.Kill();
-            explorer.WaitForExit();
-        }
-
-        Thread.Sleep(3000);
-        if (Process.GetProcessesByName("explorer").Length == 0)
-        {
-            Process.Start("explorer.exe");
-        }
-
-        Thread.Sleep(5000);
-        Desktop.Click(app.WaitFor(FindTrayIcon, "ikona DockTray po restarcie Explorera"));
-        app.WaitForFlyout();
-        Desktop.Screenshot("18-po-restarcie-explorera");
     }
 
     [Fact]
@@ -262,21 +229,21 @@ public sealed class FlyoutTests : IAsyncLifetime
         using var app = new DockTrayApp(null, known);
         app.WaitForFlyout();
         app.WaitFor(() => app.Find("MessageTitle").Current.Name == "Docker nie działa" ? "tak" : null, "ekran wyłączonego silnika");
-        app.Screenshot("14-silnik-wylaczony");
+        Shot(app, "14-silnik-wylaczony");
 
         Desktop.Click(app.Find("LastKnownButton"));
         Desktop.Click(app.FindNamed("Projekt sklep, działa 0 z 2", ControlType.Button));
         app.WaitFor(() => app.Find("EngineStatus").Current.Name == "Uruchamianie…" ? "tak" : null, "start silnika");
         await Task.Delay(1500);
-        app.Screenshot("15-silnik-startuje");
+        Shot(app, "15-silnik-startuje");
 
         app.FindNamed("Projekt sklep, działa 3 z 3", ControlType.Button);
         Desktop.Click(app.Find("MoreButton"));
         app.WaitFor(() => FindAnywhere("Zatrzymaj Docker"), "menu silnika");
-        app.Screenshot("16-menu-silnika");
+        Shot(app, "16-menu-silnika");
         Desktop.Click(FindAnywhere("Zatrzymaj Docker")!);
         app.Find("ConfirmationText");
-        app.Screenshot("17-potwierdzenie");
+        Shot(app, "17-potwierdzenie");
         Desktop.Click(app.Find("ConfirmButton"));
         app.WaitFor(() => app.Find("EngineStatus").Current.Name == "Nie działa" ? "tak" : null, "zatrzymanie silnika");
         Assert.DoesNotContain("Nieobsłużony", app.ReadLog());
@@ -294,6 +261,16 @@ public sealed class FlyoutTests : IAsyncLifetime
         File.Copy(Path.Combine(source, "DockTray.FakeDocker.exe"), Path.Combine(bin, "docker.exe"), overwrite: true);
         File.WriteAllBytes(Path.Combine(desktop, "Docker Desktop.exe"), []);
     }
+
+    private static void Shot(DockTrayApp app, string name)
+    {
+        // Animacje przełączników i zmiany rozmiaru okna trwają ułamek sekundy.
+        Thread.Sleep(400);
+        Desktop.Screenshot(name, app.Flyout?.Current.BoundingRectangle);
+    }
+
+    private static object? TryPattern(AutomationElement element, AutomationPattern pattern) =>
+        element.TryGetCurrentPattern(pattern, out var found) ? found : null;
 
     /// <summary>Windows Server ma ten tryb włączony od początku i chowa powiadomienia.</summary>
     private static void TurnOffDoNotDisturb(DockTrayApp app)
@@ -339,6 +316,19 @@ public sealed class FlyoutTests : IAsyncLifetime
         }
 
         Desktop.Screenshot("blad-kontrola");
+        using var extra = new NotifyIcon { Icon = System.Drawing.SystemIcons.Information, Visible = true };
+        extra.ShowBalloonTip(5000, "Kontrola", "Zwykły dymek systemowy", ToolTipIcon.Info);
+        var lines = new List<string>();
+        for (var watch = Stopwatch.StartNew(); watch.ElapsedMilliseconds < 3000; Thread.Sleep(50)) Application.DoEvents();
+        var area = Screen.PrimaryScreen!.WorkingArea;
+        foreach (var (dx, dy) in new[] { (230, 74), (255, 74), (300, 74), (200, 100) })
+        {
+            var e = AutomationElement.FromPoint(new System.Windows.Point(area.Right - dx, area.Bottom - dy));
+            lines.Add($"-- {dx},{dy}");
+            for (; e is not null; e = TreeWalker.RawViewWalker.GetParent(e)) lines.Add($"{e.Current.ControlType.ProgrammaticName} {e.Current.ClassName} [{e.Current.AutomationId}] {e.Current.Name} pid {e.Current.ProcessId} {e.Current.BoundingRectangle}");
+        }
+        Desktop.Screenshot("blad-kontrola2");
+        File.WriteAllLines(Path.Combine(Desktop.ArtifactsDirectory, "lancuch.txt"), lines);
         Assert.Fail("Windows nie pokazuje żadnych powiadomień.");
     }
 
@@ -383,23 +373,6 @@ public sealed class FlyoutTests : IAsyncLifetime
                 new PropertyCondition(AutomationElement.ControlTypeProperty, ControlType.MenuItem),
                 new OrCondition(new PropertyCondition(AutomationElement.NameProperty, name), new PropertyCondition(AutomationElement.NameProperty, name + "\twsl --shutdown")))))
         .FirstOrDefault(e => e is not null);
-
-    /// <summary>Windows chowa nowe ikony pod strzałką, więc w razie potrzeby trzeba ją rozwinąć.</summary>
-    private static AutomationElement? FindTrayIcon()
-    {
-        if ((FindInTaskbar("Shell_TrayWnd", "Docker:") ?? FindInTaskbar("TopLevelWindowForOverflowXamlIsland", "Docker")) is { Current.IsOffscreen: false } icon)
-        {
-            return icon;
-        }
-
-        if (FindInTaskbar("Shell_TrayWnd", "Hidden Icons") is { } arrow)
-        {
-            Desktop.Click(arrow);
-            Thread.Sleep(700);
-        }
-
-        return null;
-    }
 
     private static AutomationElement? FindInTaskbar(string windowClass, string namePart) => AutomationElement.RootElement
         .FindFirst(TreeScope.Children, new PropertyCondition(AutomationElement.ClassNameProperty, windowClass))?

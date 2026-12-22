@@ -10,7 +10,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        wariant: [pelny, bez-skrotu, bez-motywu]
+        wariant: [a, b]
     runs-on: windows-latest
     timeout-minutes: 15
     steps:
@@ -25,7 +25,7 @@ jobs:
           DOCKTRAY_ARTIFACTS: ${{ github.workspace }}/artifacts
         run: |
           Set-DisplayResolution -Width 1920 -Height 1080 -Force -ErrorAction Continue
-          dotnet test --project tests/DockTray.UiTests -c Release -- --filter-method "*Ustawienia_jezyk*" --filter-method "*Skrot_i_escape*"
+          dotnet test --project tests/DockTray.UiTests -c Release -- --filter-method "*Ustawienia_jezyk*" --filter-method "*Okno_otwarte*"
       - uses: actions/upload-artifact@v7
         if: always()
         with:

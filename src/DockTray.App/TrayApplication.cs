@@ -25,7 +25,6 @@ internal sealed class TrayApplication : IPlatformServices
 {
     private const int HotkeyId = 1;
 
-    private static readonly TimeSpan s_keySelectRepeat = TimeSpan.FromMilliseconds(300);
     private static readonly uint s_taskbarCreated = PInvoke.RegisterWindowMessage("TaskbarCreated");
 
     private readonly DispatcherQueue _ui = DispatcherQueue.GetForCurrentThread();
@@ -35,7 +34,6 @@ internal sealed class TrayApplication : IPlatformServices
     private readonly DockTrayHost _host;
     private readonly FlyoutController _flyout;
     private readonly ProcessRunner _processes;
-    private long _lastKeySelect;
     private bool _isExiting;
 
     public TrayApplication(IUpdateService updates, ILogger logger)
@@ -72,11 +70,10 @@ internal sealed class TrayApplication : IPlatformServices
 
     public void ShowLogs(string containerName)
     {
-        // Przez cmd /k, bo dla zatrzymanego kontenera docker logs od razu się kończy, a terminal zamknąłby się razem z nim.
-        string[] docker = ["cmd.exe", "/k", "docker", "logs", "--follow", "--tail", "500", containerName];
+        string[] docker = ["docker", "logs", "--follow", "--tail", "500", containerName];
         if (!_processes.Launch("wt.exe", docker))
         {
-            _processes.Launch(docker[0], docker[1..]);
+            _processes.Launch("cmd.exe", ["/k", .. docker]);
         }
     }
 
@@ -192,12 +189,7 @@ internal sealed class TrayApplication : IPlatformServices
     {
         switch (notification)
         {
-            case PInvoke.NIN_SELECT:
-                _flyout.Toggle();
-                break;
-            case MessageWindow.KeySelect when _lastKeySelect == 0 || Stopwatch.GetElapsedTime(_lastKeySelect) > s_keySelectRepeat:
-                // Po naciśnięciu Enter Windows potrafi przysłać ten komunikat dwa razy.
-                _lastKeySelect = Stopwatch.GetTimestamp();
+            case PInvoke.NIN_SELECT or MessageWindow.KeySelect:
                 _flyout.Toggle();
                 break;
             case PInvoke.NIN_BALLOONUSERCLICK:
