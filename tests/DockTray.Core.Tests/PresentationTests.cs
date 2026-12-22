@@ -429,6 +429,6 @@ public sealed class PresentationTests : IAsyncLifetime
 
         public Task<string?> CheckAndDownloadAsync(bool includeBeta, CancellationToken cancellationToken) => Task.FromResult(Available);
 
-        public void ApplyAndRestart() => Applied = true;
+        public void ApplyWhenClosed() => Applied = true;
     }
 }

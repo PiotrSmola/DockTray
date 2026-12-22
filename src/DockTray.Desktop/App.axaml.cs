@@ -61,7 +61,7 @@ public sealed partial class App : Application, IPlatformServices
         };
 
         _system = new SystemCommands(new ProcessRunner(_logger));
-        _host = new DockTrayHost(this, new UnsupportedUpdateService(), _logger);
+        _host = new DockTrayHost(this, new VelopackUpdateService(), _logger);
 
         // Na macOS kliknięcie ikony zawsze otwiera menu, dlatego jest w nim też pozycja otwierająca flyout.
         _tray.Menu = _menu;

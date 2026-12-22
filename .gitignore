@@ -9,3 +9,4 @@ TestResults/
 artifacts/
 *.log
 .DS_Store
+artifacts-update/
