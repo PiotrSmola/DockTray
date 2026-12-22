@@ -235,7 +235,20 @@ public sealed class FlyoutTests : IAsyncLifetime
         }
 
         Thread.Sleep(5000);
-        Desktop.Click(app.WaitFor(FindTrayIcon, "ikona DockTray po restarcie Explorera"));
+        app.WaitFor(FindTrayIcon, "ikona DockTray po restarcie Explorera");
+
+        // Inne programy też przywracają teraz swoje ikony i przesuwają naszą.
+        var last = System.Windows.Rect.Empty;
+        Desktop.Click(app.WaitFor(
+            () =>
+            {
+                Thread.Sleep(1500);
+                var icon = FindTrayIcon();
+                var bounds = icon?.Current.BoundingRectangle ?? System.Windows.Rect.Empty;
+                (last, var isStable) = (bounds, icon is not null && bounds == last);
+                return isStable ? icon : null;
+            },
+            "ikona na stałym miejscu"));
         app.WaitForFlyout();
         Desktop.Screenshot("18-po-restarcie-explorera");
     }
