@@ -1,0 +1,218 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:DockTray.App.Controls">
+
+  <Style x:Key="DtSectionTitleStyle" TargetType="TextBlock">
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="Foreground" Value="{ThemeResource DtSecondaryTextBrush}" />
+    <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+  </Style>
+
+  <Style x:Key="DtTitleStyle" TargetType="TextBlock">
+    <Setter Property="FontSize" Value="13" />
+    <Setter Property="Foreground" Value="{ThemeResource DtTextBrush}" />
+    <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+    <Setter Property="TextWrapping" Value="NoWrap" />
+  </Style>
+
+  <Style x:Key="DtHintStyle" TargetType="TextBlock">
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="Foreground" Value="{ThemeResource DtTertiaryTextBrush}" />
+    <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+  </Style>
+
+  <!-- Przycisk z samą ikoną, tło dopiero po najechaniu. -->
+  <Style x:Key="DtIconButtonStyle" TargetType="Button" BasedOn="{StaticResource DefaultButtonStyle}">
+    <Setter Property="Width" Value="32" />
+    <Setter Property="Height" Value="32" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Background" Value="Transparent" />
+  </Style>
+
+  <Style x:Key="DtSmallButtonStyle" TargetType="Button" BasedOn="{StaticResource DefaultButtonStyle}">
+    <Setter Property="MinHeight" Value="28" />
+    <Setter Property="Padding" Value="12,3,12,4" />
+    <Setter Property="FontSize" Value="12" />
+  </Style>
+
+  <Style x:Key="DtLinkStyle" TargetType="HyperlinkButton" BasedOn="{StaticResource DefaultHyperlinkButtonStyle}">
+    <Setter Property="Padding" Value="6,4" />
+    <Setter Property="FontSize" Value="13" />
+  </Style>
+
+  <!-- Bez tekstu „Wł./Wył.” i bez miejsca na niego. -->
+  <Style x:Key="DtSettingSwitchStyle" TargetType="ToggleSwitch" BasedOn="{StaticResource DefaultToggleSwitchStyle}">
+    <Setter Property="MinWidth" Value="0" />
+    <Setter Property="Width" Value="40" />
+    <Setter Property="OnContent" Value="" />
+    <Setter Property="OffContent" Value="" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+
+  <Style x:Key="DtListItemStyle" TargetType="ListViewItem">
+    <Setter Property="UseSystemFocusVisuals" Value="True" />
+    <Setter Property="FocusVisualMargin" Value="1" />
+    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    <Setter Property="MinHeight" Value="0" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="Margin" Value="4,0" />
+    <Setter Property="CornerRadius" Value="4" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="ListViewItem">
+          <Grid x:Name="Root" Background="Transparent" CornerRadius="{TemplateBinding CornerRadius}">
+            <VisualStateManager.VisualStateGroups>
+              <VisualStateGroup x:Name="CommonStates">
+                <VisualState x:Name="Normal" />
+                <VisualState x:Name="PointerOver">
+                  <VisualState.Setters>
+                    <Setter Target="Root.Background" Value="{ThemeResource DtHoverBrush}" />
+                  </VisualState.Setters>
+                </VisualState>
+                <VisualState x:Name="Pressed">
+                  <VisualState.Setters>
+                    <Setter Target="Root.Background" Value="{ThemeResource DtPressedBrush}" />
+                  </VisualState.Setters>
+                </VisualState>
+              </VisualStateGroup>
+            </VisualStateManager.VisualStateGroups>
+            <ContentPresenter
+                Content="{TemplateBinding Content}"
+                ContentTemplate="{TemplateBinding ContentTemplate}"
+                ContentTransitions="{TemplateBinding ContentTransitions}"
+                HorizontalContentAlignment="Stretch" />
+          </Grid>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <!-- Wygląd zwykłego ToggleSwitch, plus stan pośredni dla częściowo działającego projektu. -->
+  <Style TargetType="controls:StateSwitch">
+    <Setter Property="Width" Value="40" />
+    <Setter Property="Height" Value="20" />
+    <Setter Property="MinWidth" Value="0" />
+    <Setter Property="MinHeight" Value="0" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="IsThreeState" Value="True" />
+    <Setter Property="UseSystemFocusVisuals" Value="True" />
+    <Setter Property="FocusVisualMargin" Value="-4" />
+    <Setter Property="CornerRadius" Value="4" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="controls:StateSwitch">
+          <Grid x:Name="Root" Background="Transparent">
+            <VisualStateManager.VisualStateGroups>
+              <VisualStateGroup x:Name="CommonStates">
+                <VisualState x:Name="Normal" />
+                <VisualState x:Name="PointerOver">
+                  <VisualState.Setters>
+                    <Setter Target="Track.Fill" Value="{ThemeResource DtHoverBrush}" />
+                    <Setter Target="KnobScale.ScaleX" Value="1.167" />
+                    <Setter Target="KnobScale.ScaleY" Value="1.167" />
+                  </VisualState.Setters>
+                </VisualState>
+                <VisualState x:Name="Pressed">
+                  <VisualState.Setters>
+                    <Setter Target="Track.Fill" Value="{ThemeResource DtPressedBrush}" />
+                  </VisualState.Setters>
+                </VisualState>
+                <VisualState x:Name="Disabled">
+                  <VisualState.Setters>
+                    <Setter Target="Root.Opacity" Value="0.4" />
+                  </VisualState.Setters>
+                </VisualState>
+                <VisualState x:Name="Checked">
+                  <VisualState.Setters>
+                    <Setter Target="Track.Fill" Value="{ThemeResource AccentFillColorDefaultBrush}" />
+                    <Setter Target="Track.Stroke" Value="{ThemeResource AccentFillColorDefaultBrush}" />
+                    <Setter Target="Knob.Fill" Value="{ThemeResource TextOnAccentFillColorPrimaryBrush}" />
+                    <Setter Target="Knob.HorizontalAlignment" Value="Right" />
+                  </VisualState.Setters>
+                </VisualState>
+                <VisualState x:Name="CheckedPointerOver">
+                  <VisualState.Setters>
+                    <Setter Target="Track.Fill" Value="{ThemeResource AccentFillColorSecondaryBrush}" />
+                    <Setter Target="Track.Stroke" Value="{ThemeResource AccentFillColorSecondaryBrush}" />
+                    <Setter Target="Knob.Fill" Value="{ThemeResource TextOnAccentFillColorPrimaryBrush}" />
+                    <Setter Target="Knob.HorizontalAlignment" Value="Right" />
+                    <Setter Target="KnobScale.ScaleX" Value="1.167" />
+                    <Setter Target="KnobScale.ScaleY" Value="1.167" />
+                  </VisualState.Setters>
+                </VisualState>
+                <VisualState x:Name="CheckedPressed">
+                  <VisualState.Setters>
+                    <Setter Target="Track.Fill" Value="{ThemeResource AccentFillColorTertiaryBrush}" />
+                    <Setter Target="Track.Stroke" Value="{ThemeResource AccentFillColorTertiaryBrush}" />
+                    <Setter Target="Knob.Fill" Value="{ThemeResource TextOnAccentFillColorPrimaryBrush}" />
+                    <Setter Target="Knob.HorizontalAlignment" Value="Right" />
+                  </VisualState.Setters>
+                </VisualState>
+                <VisualState x:Name="CheckedDisabled">
+                  <VisualState.Setters>
+                    <Setter Target="Root.Opacity" Value="0.4" />
+                    <Setter Target="Knob.HorizontalAlignment" Value="Right" />
+                  </VisualState.Setters>
+                </VisualState>
+                <VisualState x:Name="Indeterminate">
+                  <VisualState.Setters>
+                    <Setter Target="Track.Stroke" Value="{ThemeResource AccentFillColorDefaultBrush}" />
+                    <Setter Target="Knob.Fill" Value="{ThemeResource AccentFillColorDefaultBrush}" />
+                    <Setter Target="Knob.HorizontalAlignment" Value="Center" />
+                  </VisualState.Setters>
+                </VisualState>
+                <VisualState x:Name="IndeterminatePointerOver">
+                  <VisualState.Setters>
+                    <Setter Target="Track.Fill" Value="{ThemeResource DtHoverBrush}" />
+                    <Setter Target="Track.Stroke" Value="{ThemeResource AccentFillColorDefaultBrush}" />
+                    <Setter Target="Knob.Fill" Value="{ThemeResource AccentFillColorDefaultBrush}" />
+                    <Setter Target="Knob.HorizontalAlignment" Value="Center" />
+                    <Setter Target="KnobScale.ScaleX" Value="1.167" />
+                    <Setter Target="KnobScale.ScaleY" Value="1.167" />
+                  </VisualState.Setters>
+                </VisualState>
+                <VisualState x:Name="IndeterminatePressed">
+                  <VisualState.Setters>
+                    <Setter Target="Track.Stroke" Value="{ThemeResource AccentFillColorDefaultBrush}" />
+                    <Setter Target="Knob.Fill" Value="{ThemeResource AccentFillColorDefaultBrush}" />
+                    <Setter Target="Knob.HorizontalAlignment" Value="Center" />
+                  </VisualState.Setters>
+                </VisualState>
+                <VisualState x:Name="IndeterminateDisabled">
+                  <VisualState.Setters>
+                    <Setter Target="Root.Opacity" Value="0.4" />
+                    <Setter Target="Knob.HorizontalAlignment" Value="Center" />
+                  </VisualState.Setters>
+                </VisualState>
+              </VisualStateGroup>
+            </VisualStateManager.VisualStateGroups>
+            <Rectangle
+                x:Name="Track"
+                RadiusX="10"
+                RadiusY="10"
+                Fill="Transparent"
+                Stroke="{ThemeResource DtSwitchOffStrokeBrush}"
+                StrokeThickness="1" />
+            <Ellipse
+                x:Name="Knob"
+                Width="12"
+                Height="12"
+                Margin="4,0"
+                HorizontalAlignment="Left"
+                VerticalAlignment="Center"
+                RenderTransformOrigin="0.5,0.5"
+                Fill="{ThemeResource DtSwitchOffKnobBrush}">
+              <Ellipse.RenderTransform>
+                <ScaleTransform x:Name="KnobScale" />
+              </Ellipse.RenderTransform>
+            </Ellipse>
+          </Grid>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+</ResourceDictionary>

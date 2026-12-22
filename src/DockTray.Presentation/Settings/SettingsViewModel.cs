@@ -52,6 +52,7 @@ public sealed partial class SettingsViewModel : ObservableObject
     public partial IReadOnlyList<string> HotkeyParts { get; private set; } = [];
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HotkeyButtonText))]
     public partial bool IsCapturingHotkey { get; private set; }
 
     [ObservableProperty]
@@ -62,12 +63,17 @@ public sealed partial class SettingsViewModel : ObservableObject
     public partial string UpdateTitle { get; private set; } = "";
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasUpdateHint))]
     public partial string UpdateHint { get; private set; } = "";
 
     [ObservableProperty]
     public partial bool CanCheckForUpdates { get; private set; }
 
     public bool HasHotkeyError => HotkeyError.Length > 0;
+
+    public bool HasUpdateHint => UpdateHint.Length > 0;
+
+    public string HotkeyButtonText => IsCapturingHotkey ? T.Cancel : T.Change;
 
     public bool HasHidden => Hidden.Count > 0;
 
