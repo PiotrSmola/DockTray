@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using System.Collections.Immutable;
 using System.Net;
 using System.Threading.Channels;
@@ -9,8 +10,19 @@ namespace DockTray.Core.State;
 /// <summary>Kontener zakończył się błędem bez udziału użytkownika.</summary>
 public sealed record ContainerCrash(string Name, int ExitCode);
 
+public enum FailureKind
+{
+    /// <summary>Docker odmówił; powód jest w treści.</summary>
+    Rejected,
+
+    NotResponding,
+
+    /// <summary>Usługa, na którą kontener czekał, zakończyła się błędem. Jej nazwa jest w treści.</summary>
+    DependencyFailed,
+}
+
 /// <summary>Kontener, którego nie udało się uruchomić albo zatrzymać, z komunikatem Dockera.</summary>
-public sealed record OperationFailure(string ContainerName, string Message);
+public sealed record OperationFailure(string ContainerName, string Message, FailureKind Kind = FailureKind.Rejected);
 
 /// <summary>
 /// Jedyne źródło prawdy o kontenerach. Trzyma niemutowalną migawkę i podmienia ją w całości.
@@ -85,6 +97,16 @@ public sealed class ContainerStore : IAsyncDisposable
         Wake();
     }
 
+    /// <summary>Użytkownik zatrzymał silnik, więc nie ma na co czekać jak przy przypadkowym zerwaniu połączenia.</summary>
+    public void SetEngineStopped()
+    {
+        lock (_gate)
+        {
+            Publish(s => s with { Engine = EngineState.Offline });
+            Reconnect();
+        }
+    }
+
     /// <summary>
     /// Włącza albo wyłącza stan „silnik startuje”: częstszy ping i <see cref="EngineState.Starting"/> zamiast Offline.
     /// Stan wyłącza się sam, gdy silnik odpowie.
@@ -135,6 +157,8 @@ public sealed class ContainerStore : IAsyncDisposable
             project.Containers.Where(c => !c.IsActive && !(skipFinished && IsCompletedDependency(c, project))).Select(c => c.Id),
             PendingOp.Starting);
 
+        // Każdy kontener zwalnia jego własna akcja. Na końcu zostają te, do których nie doszło.
+        var waiting = new ConcurrentDictionary<string, bool>(claimed.Select(id => KeyValuePair.Create(id, true)));
         var failures = new List<OperationFailure>();
         try
         {
@@ -144,7 +168,12 @@ public sealed class ContainerStore : IAsyncDisposable
                     .Where(c => claimed.Contains(c.Id))
                     .Select(async c =>
                     {
-                        await WaitForDependenciesAsync(c, projectName, cancellationToken).ConfigureAwait(false);
+                        if (await WaitForDependenciesAsync(c, projectName, cancellationToken).ConfigureAwait(false) is { } failedService)
+                        {
+                            return new OperationFailure(c.Name, failedService, FailureKind.DependencyFailed);
+                        }
+
+                        waiting.TryRemove(c.Id, out _);
                         return await ExecuteAsync(c.Id, StartOneAsync, cancellationToken).ConfigureAwait(false);
                     })).ConfigureAwait(false);
 
@@ -158,7 +187,7 @@ public sealed class ContainerStore : IAsyncDisposable
         }
         finally
         {
-            Release(claimed);
+            Release(waiting.Keys);
         }
 
         return failures;
@@ -298,7 +327,7 @@ public sealed class ContainerStore : IAsyncDisposable
             // Krótkie zerwanie strumienia nie powinno mrugać całym interfejsem. Pierwsze "zerwanie" to nie próba połączenia,
             // więc Offline ogłaszamy dopiero po FailuresBeforeOffline nieudanych próbach po nim.
             if (_current.Engine == EngineState.Online
-                && exception is DockerConnectionException { Failure: DockerConnectionFailure.Offline }
+                && exception is DockerConnectionException { Failure: DockerConnectionFailure.Offline } or DockerApiException
                 && previousFailures < _options.FailuresBeforeOffline)
             {
                 _logger.LogInformation("Utracono połączenie z Dockerem: {Message}", exception.Message);
@@ -336,7 +365,8 @@ public sealed class ContainerStore : IAsyncDisposable
     private async Task ProcessEventsAsync(IAsyncEnumerable<DockerEvent> events, CancellationToken cancellationToken)
     {
         var queue = Channel.CreateUnbounded<DockerEvent>(new UnboundedChannelOptions { SingleReader = true, SingleWriter = true });
-        var pump = PumpAsync(events, queue.Writer, cancellationToken);
+        using var stop = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        var pump = PumpAsync(events, queue.Writer, stop.Token);
 
         try
         {
@@ -356,6 +386,8 @@ public sealed class ContainerStore : IAsyncDisposable
         }
         finally
         {
+            // Po błędzie w obsłudze zdarzeń strumień wciąż działa i sam się nie skończy.
+            await stop.CancelAsync().ConfigureAwait(false);
             await pump.ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing);
         }
     }
@@ -466,13 +498,20 @@ public sealed class ContainerStore : IAsyncDisposable
             lock (_gate)
             {
                 _engineStarting = false;
+                var isNewConnection = version is not null;
+                if (isNewConnection)
+                {
+                    // Zdarzenie start mogło przepaść razem z połączeniem.
+                    _stoppedOnPurpose.ExceptWith(list.Where(dto => ContainerMapper.FromSummary(dto, now).IsActive).Select(dto => dto.Id));
+                }
+
                 var previous = _current.Containers.ToDictionary(c => c.Id);
                 Publish(s => s with
                 {
                     Engine = engine,
                     UnsupportedReason = UnsupportedReason.None,
                     Version = version ?? s.Version,
-                    Containers = [.. list.Select(dto => Merge(ContainerMapper.FromSummary(dto, now), previous.GetValueOrDefault(dto.Id)))],
+                    Containers = [.. list.Select(dto => Merge(ContainerMapper.FromSummary(dto, now), previous.GetValueOrDefault(dto.Id), isNewConnection))],
                 });
             }
         }
@@ -482,10 +521,18 @@ public sealed class ContainerStore : IAsyncDisposable
         }
     }
 
-    /// <summary>Lista zna czasy tylko w przybliżeniu, więc dokładniejsze dane z wcześniejszego odczytu zostają.</summary>
-    private ContainerInfo Merge(ContainerInfo fresh, ContainerInfo? previous)
+    /// <summary>
+    /// Lista zna czasy tylko w przybliżeniu, więc dokładniejsze dane z wcześniejszego odczytu zostają.
+    /// Po ponownym połączeniu już nie: w przerwie kontener mógł się zakończyć i wystartować od nowa.
+    /// </summary>
+    private ContainerInfo Merge(ContainerInfo fresh, ContainerInfo? previous, bool isNewConnection)
     {
-        if (previous is not null && previous.IsActive == fresh.IsActive && previous.State == fresh.State)
+        if (previous is not null && fresh.Ports.IsEmpty)
+        {
+            fresh = fresh with { Ports = previous.Ports };
+        }
+
+        if (!isNewConnection && previous is not null && previous.IsActive == fresh.IsActive && previous.State == fresh.State)
         {
             return fresh with
             {
@@ -493,7 +540,6 @@ public sealed class ContainerStore : IAsyncDisposable
                 FinishedAt = previous.FinishedAt ?? fresh.FinishedAt,
                 ExitCode = previous.ExitCode ?? fresh.ExitCode,
                 StoppedOnPurpose = previous.StoppedOnPurpose,
-                Ports = fresh.Ports.IsEmpty ? previous.Ports : fresh.Ports,
             };
         }
 
@@ -529,8 +575,8 @@ public sealed class ContainerStore : IAsyncDisposable
                     }
 
                     bool? onPurpose = _stoppedOnPurpose.Contains(id) ? true
-                        : index >= 0 && !containers[index].IsActive ? containers[index].StoppedOnPurpose
                         : _lastCrash.ContainsKey(id) ? false
+                        : index >= 0 && !containers[index].IsActive ? containers[index].StoppedOnPurpose
                         : null;
 
                     var updated = ContainerMapper.FromInspect(dto, onPurpose);
@@ -569,7 +615,28 @@ public sealed class ContainerStore : IAsyncDisposable
 
     private Task StartOneAsync(string id, CancellationToken cancellationToken) => _client.StartContainerAsync(id, cancellationToken);
 
-    private Task StopOneAsync(string id, CancellationToken cancellationToken) => _client.StopContainerAsync(id, StopTimeoutSeconds, cancellationToken);
+    private async Task StopOneAsync(string id, CancellationToken cancellationToken)
+    {
+        // Przed żądaniem, bo odpowiedź bywa szybsza niż zdarzenie kill, a kod wyjścia 1 wyglądałby na awarię.
+        lock (_gate)
+        {
+            _stoppedOnPurpose.Add(id);
+        }
+
+        try
+        {
+            await _client.StopContainerAsync(id, StopTimeoutSeconds, cancellationToken).ConfigureAwait(false);
+        }
+        catch
+        {
+            lock (_gate)
+            {
+                _stoppedOnPurpose.Remove(id);
+            }
+
+            throw;
+        }
+    }
 
     private async Task<IReadOnlyList<OperationFailure>> RunAsync(
         IReadOnlyCollection<string> ids,
@@ -577,49 +644,48 @@ public sealed class ContainerStore : IAsyncDisposable
         Func<string, CancellationToken, Task> action,
         CancellationToken cancellationToken)
     {
-        var claimed = Claim(ids, operation);
-        try
-        {
-            var results = await Task.WhenAll(claimed.Select(id => ExecuteAsync(id, action, cancellationToken))).ConfigureAwait(false);
-            return [.. results.OfType<OperationFailure>()];
-        }
-        finally
-        {
-            Release(claimed);
-        }
+        var results = await Task.WhenAll(Claim(ids, operation).Select(id => ExecuteAsync(id, action, cancellationToken))).ConfigureAwait(false);
+        return [.. results.OfType<OperationFailure>()];
     }
 
+    /// <summary>Wykonuje akcję na zajętym kontenerze i go zwalnia.</summary>
     private async Task<OperationFailure?> ExecuteAsync(string id, Func<string, CancellationToken, Task> action, CancellationToken cancellationToken)
     {
         var name = Current.Containers.FirstOrDefault(c => c.Id == id)?.Name ?? id;
         OperationFailure? failure = null;
         try
         {
-            await action(id, cancellationToken).ConfigureAwait(false);
-        }
-        catch (DockerApiException ex) when (ex.StatusCode == HttpStatusCode.NotFound && !Exists(ex))
-        {
-            // Kontener zniknął między wyświetleniem a kliknięciem. Odświeżenie niżej usunie wiersz.
-            _logger.LogInformation("Kontener {Name} już nie istnieje.", name);
-        }
-        catch (Exception ex) when (ex is DockerApiException or DockerConnectionException)
-        {
-            _logger.LogWarning("Operacja na kontenerze {Name} nie powiodła się: {Message}", name, ex.Message);
-            failure = new OperationFailure(name, ex.Message);
-        }
+            try
+            {
+                await action(id, cancellationToken).ConfigureAwait(false);
+            }
+            catch (DockerApiException ex) when (ex.StatusCode == HttpStatusCode.NotFound && !Exists(ex))
+            {
+                // Kontener zniknął między wyświetleniem a kliknięciem. Odświeżenie niżej usunie wiersz.
+                _logger.LogInformation("Kontener {Name} już nie istnieje.", name);
+            }
+            catch (Exception ex) when (ex is DockerApiException or DockerConnectionException)
+            {
+                _logger.LogWarning("Operacja na kontenerze {Name} nie powiodła się: {Message}", name, ex.Message);
+                failure = new OperationFailure(name, ex.Message, ex is DockerConnectionException ? FailureKind.NotResponding : FailureKind.Rejected);
+            }
 
-        try
-        {
-            // Odczyt od razu po akcji: przełącznik nie czeka na zdarzenie, a po błędzie wraca do prawdziwego stanu.
-            await RefreshAsync([id], cancellationToken).ConfigureAwait(false);
-        }
-        catch (Exception ex) when (ex is DockerApiException or DockerConnectionException)
-        {
-            _logger.LogDebug("Nie udało się odświeżyć kontenera {Name}: {Message}", name, ex.Message);
-        }
+            try
+            {
+                // Odczyt od razu po akcji: przełącznik nie czeka na zdarzenie, a po błędzie wraca do prawdziwego stanu.
+                await RefreshAsync([id], cancellationToken).ConfigureAwait(false);
+            }
+            catch (Exception ex) when (ex is DockerApiException or DockerConnectionException)
+            {
+                _logger.LogDebug("Nie udało się odświeżyć kontenera {Name}: {Message}", name, ex.Message);
+            }
 
-        Release([id]);
-        return failure;
+            return failure;
+        }
+        finally
+        {
+            Release([id]);
+        }
 
         // Start zwraca 404 także wtedy, gdy brakuje obrazu lub sieci – to jest błąd do pokazania.
         static bool Exists(DockerApiException ex) => !ex.Message.Contains("No such container", StringComparison.OrdinalIgnoreCase);
@@ -657,16 +723,17 @@ public sealed class ContainerStore : IAsyncDisposable
         }
     }
 
-    private async Task WaitForDependenciesAsync(ContainerInfo container, string projectName, CancellationToken cancellationToken)
+    /// <summary>Zwraca nazwę usługi, która zakończyła się błędem, więc nie ma na co czekać.</summary>
+    private async Task<string?> WaitForDependenciesAsync(ContainerInfo container, string projectName, CancellationToken cancellationToken)
     {
         var conditions = container.DependsOn.Where(d => d.Condition != DependencyCondition.Started).ToList();
         if (conditions.Count == 0)
         {
-            return;
+            return null;
         }
 
         var ready = await WaitUntilAsync(
-            snapshot => conditions.All(d => IsSatisfied(d, snapshot.Containers.Where(c => c.ComposeProject == projectName && c.ComposeService == d.Service))),
+            snapshot => conditions.All(d => IsSatisfied(d, Find(snapshot, d))) || FindFailed(snapshot) is not null,
             _options.DependencyTimeout,
             cancellationToken).ConfigureAwait(false);
 
@@ -674,6 +741,14 @@ public sealed class ContainerStore : IAsyncDisposable
         {
             _logger.LogWarning("Zależności kontenera {Name} nie są gotowe – uruchamiam mimo to.", container.Name);
         }
+
+        return FindFailed(Current);
+
+        IEnumerable<ContainerInfo> Find(StoreSnapshot snapshot, ServiceDependency dependency) =>
+            snapshot.Containers.Where(c => c.ComposeProject == projectName && c.ComposeService == dependency.Service);
+
+        string? FindFailed(StoreSnapshot snapshot) => conditions
+            .FirstOrDefault(d => Find(snapshot, d).Any(c => c is { State: RunState.Exited, ExitCode: not (null or 0), Pending: PendingOp.None }))?.Service;
     }
 
     private static bool IsSatisfied(ServiceDependency dependency, IEnumerable<ContainerInfo> containers) => containers.All(c => dependency.Condition switch

@@ -20,6 +20,9 @@ public interface IProcessRunner
 
 public sealed class ProcessRunner(ILogger logger) : IProcessRunner
 {
+    // Program potomny, który został w tle, trzyma wyjście otwarte jeszcze po zakończeniu polecenia.
+    private static readonly TimeSpan s_outputGrace = TimeSpan.FromSeconds(1);
+
     public async Task<ProcessResult> RunAsync(string fileName, IReadOnlyList<string> arguments, TimeSpan timeout, CancellationToken cancellationToken)
     {
         using var process = new Process { StartInfo = CreateStartInfo(fileName, arguments, redirect: true) };
@@ -40,7 +43,9 @@ public sealed class ProcessRunner(ILogger logger) : IProcessRunner
             var output = process.StandardOutput.ReadToEndAsync(limit.Token);
             var error = process.StandardError.ReadToEndAsync(limit.Token);
             await process.WaitForExitAsync(limit.Token).ConfigureAwait(false);
-            var text = (await output.ConfigureAwait(false) + await error.ConfigureAwait(false)).Trim();
+            Task all = Task.WhenAll(output, error);
+            await all.WaitAsync(s_outputGrace, limit.Token).ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing);
+            var text = all.IsCompletedSuccessfully ? (output.Result + error.Result).Trim() : "";
             logger.LogInformation("{FileName} {Arguments} → kod {ExitCode}. {Output}", fileName, string.Join(' ', arguments), process.ExitCode, text);
             return new ProcessResult(true, process.ExitCode, text);
         }
@@ -91,7 +96,7 @@ public sealed class ProcessRunner(ILogger logger) : IProcessRunner
         {
             process.Kill(entireProcessTree: true);
         }
-        catch (Exception ex) when (ex is InvalidOperationException or Win32Exception)
+        catch (Exception ex) when (ex is InvalidOperationException or Win32Exception or AggregateException)
         {
             // Proces zdążył się zakończyć.
         }

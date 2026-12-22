@@ -90,6 +90,7 @@ jobs:
       # więc nikt nie zobaczy wydania bez części plików.
       - name: Wysyłka do GitHub Releases
         env:
+          GH_TOKEN: ${{ github.token }}
           TOKEN: ${{ github.token }}
         run: |
           dotnet tool install -g vpk --version $VPK_VERSION
@@ -100,7 +101,29 @@ jobs:
               --tag "v$version" --releaseName "DockTray $version" --targetCommitish "$GITHUB_SHA" \
               --merge "${pre[@]}" --channel "$1" --outputDir "wydanie/wydanie-$1" "${@:2}"
           }
+          # Po nieudanej próbie zostaje szkic, do którego vpk nie dopisze tych samych plików.
+          if [[ $(gh release view "v$version" --repo "$GITHUB_REPOSITORY" --json isDraft --jq .isDraft) == true ]]; then
+            gh release delete "v$version" --repo "$GITHUB_REPOSITORY" --yes
+          fi
           upload linux
           upload osx
           upload win-arm64
           upload win --publish
+
+      # Strona czyta numer wersji z tego pliku; commit na main odpala jej publikację.
+      - uses: actions/checkout@v7
+        if: ${{ !contains(github.ref_name, '-') }}
+        with:
+          ref: main
+          path: main
+
+      - name: Numer wersji na stronie
+        if: ${{ !contains(github.ref_name, '-') }}
+        working-directory: main
+        run: |
+          printf '{ "version": "%s" }\n' "${VERSION#v}" > site/version.json
+          git diff --quiet && exit 0
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -am "Strona: wersja ${VERSION#v}"
+          git push

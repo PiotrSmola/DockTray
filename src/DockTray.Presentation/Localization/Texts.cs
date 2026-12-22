@@ -167,6 +167,10 @@ public sealed partial class Texts
 
     public required string PortInUse { get; init; }
 
+    public required string DockerNotResponding { get; init; }
+
+    public required string DependencyFailed { get; init; }
+
     public required string EngineStartFailed { get; init; }
 
     public required string EngineStartFailedText { get; init; }

@@ -54,6 +54,12 @@ public sealed class FakeDockerServer : IAsyncDisposable
     /// <summary>Gdy <c>true</c>, żądania (poza /events) nigdy nie dostają odpowiedzi.</summary>
     public bool Hang { get; set; }
 
+    /// <summary>Tyle kolejnych odczytów kontenera skończy się błędem 500.</summary>
+    public int FailedInspects;
+
+    /// <summary>Kod, z jakim kontenery kończą się po zatrzymaniu.</summary>
+    public int StopExitCode { get; set; } = 143;
+
     /// <summary>Wszystkie obsłużone żądania, np. <c>POST /containers/abc/start</c> (bez prefiksu wersji).</summary>
     public ConcurrentQueue<string> Requests { get; } = new();
 
@@ -335,6 +341,10 @@ public sealed class FakeDockerServer : IAsyncDisposable
 
         switch (action)
         {
+            case "json" when Interlocked.Decrement(ref FailedInspects) >= 0:
+                await RespondAsync(stream, 500, Error("inspect failed"));
+                break;
+
             case "json":
                 await RespondAsync(stream, 200, InspectJson(container).ToJsonString());
                 break;
@@ -358,7 +368,7 @@ public sealed class FakeDockerServer : IAsyncDisposable
 
             case "stop":
                 await Task.Delay(container.StopDelay, _shutdown.Token);
-                Stop(container);
+                Stop(container, StopExitCode);
                 await RespondAsync(stream, 204, null);
                 break;
 
