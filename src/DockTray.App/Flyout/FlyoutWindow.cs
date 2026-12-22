@@ -73,13 +73,15 @@ internal sealed partial class FlyoutWindow : Window
         AppWindow.Show();
         CompositionTarget.Rendered += OnFirstFrame;
         PInvoke.SetForegroundWindow(_handle);
-        _view.FocusFirst();
 
         void OnFirstFrame(object? sender, RenderedEventArgs e)
         {
             CompositionTarget.Rendered -= OnFirstFrame;
             StartAnimation(placement.Edge);
             SetCloaked(false);
+
+            // Dopiero teraz, bo wiersze nowego okna wcześniej nie istnieją, a bez fokusu nie działa nawet Esc.
+            _view.FocusFirst();
             onVisible();
         }
     }

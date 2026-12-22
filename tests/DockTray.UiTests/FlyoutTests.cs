@@ -102,6 +102,24 @@ public sealed class FlyoutTests : IAsyncLifetime
     }
 
     [Fact]
+    public void Okno_otwarte_skrotem_od_razu_przyjmuje_klawiature()
+    {
+        using var app = new DockTrayApp(DockerHost, Settings, "--background");
+        app.WaitFor(() => Desktop.FindWindow("DockTray.MessageWindow", null) != 0 ? "jest" : null, "okno komunikatów");
+        Thread.Sleep(1500);
+
+        // Najpierw okno tworzone od nowa, potem już gotowe.
+        for (var i = 0; i < 2; i++)
+        {
+            Desktop.Press(Keys.LWin, Keys.ShiftKey, Keys.D);
+            app.WaitForFlyout();
+            Desktop.Press(Keys.Escape);
+            app.WaitUntilClosed();
+            Thread.Sleep(400);
+        }
+    }
+
+    [Fact]
     public void Otwieranie_zamykanie_skrot_i_druga_instancja()
     {
         using var app = new DockTrayApp(DockerHost, Settings, "--background");
@@ -195,19 +213,10 @@ public sealed class FlyoutTests : IAsyncLifetime
         app.WaitUntilClosed();
 
         TurnOffDoNotDisturb(app);
-        DiagTests.Series(_docker, "minio", "1-minio");
-        DiagTests.Series(_docker, "blog-web-1", "2-web");
-        DiagTests.Series(_docker, "sklep-db-1", "3-db");
-        using (var control = new NotifyIcon { Icon = System.Drawing.SystemIcons.Information, Visible = true })
-        {
-            control.ShowBalloonTip(5000, "Kontrola", "Zwykły dymek systemowy", ToolTipIcon.Warning);
-            var end = DateTime.UtcNow.AddSeconds(2);
-            while (DateTime.UtcNow < end) Application.DoEvents();
-            Desktop.Screenshot("d4-kontrola-0");
-        }
-
-        Thread.Sleep(5000);
-        DiagTests.Series(_docker, "sklep-api-1", "5-api");
+        ShowControlNotification();
+        _docker.Die(_docker.Find("minio"), 1);
+        app.WaitFor(() => FindToast("Kontener minio padł"), "powiadomienie o awarii");
+        Desktop.Screenshot("13-powiadomienie");
         Assert.DoesNotContain("Nieobsłużony", app.ReadLog());
     }
 
@@ -307,6 +316,32 @@ public sealed class FlyoutTests : IAsyncLifetime
         Thread.Sleep(500);
     }
 
+    /// <summary>
+    /// Pierwsze powiadomienie po wyłączeniu tego trybu Windows czasem gubi, niezależnie od programu.
+    /// Zwykły dymek sprawdza, że pulpit już je pokazuje.
+    /// </summary>
+    private static void ShowControlNotification()
+    {
+        for (var attempt = 0; attempt < 4; attempt++)
+        {
+            using var icon = new NotifyIcon { Icon = System.Drawing.SystemIcons.Information, Visible = true };
+            icon.ShowBalloonTip(5000, "Kontrola", "Zwykły dymek systemowy", ToolTipIcon.Info);
+            for (var watch = Stopwatch.StartNew(); watch.ElapsedMilliseconds < 3000; Thread.Sleep(50))
+            {
+                Application.DoEvents();
+                if (FindToast("Kontrola") is not null)
+                {
+                    // Następne powiadomienie czeka, aż to zniknie.
+                    Thread.Sleep(6000);
+                    return;
+                }
+            }
+        }
+
+        Desktop.Screenshot("blad-kontrola");
+        Assert.Fail("Windows nie pokazuje żadnych powiadomień.");
+    }
+
     /// <summary>Centrum powiadomień nie jest dzieckiem pulpitu w drzewie UI Automation, ale dostaje fokus.</summary>
     private static AutomationElement? FindNotificationCenter()
     {
@@ -325,13 +360,12 @@ public sealed class FlyoutTests : IAsyncLifetime
     private static AutomationElement? FindToast(string title)
     {
         var area = Screen.PrimaryScreen!.WorkingArea;
-        for (var element = AutomationElement.FromPoint(new System.Windows.Point(area.Right - 230, area.Bottom - 74));
-            element is not null && element != AutomationElement.RootElement;
-            element = TreeWalker.ControlViewWalker.GetParent(element))
+        var element = AutomationElement.FromPoint(new System.Windows.Point(area.Right - 230, area.Bottom - 74));
+        for (; element is not null && element != AutomationElement.RootElement; element = TreeWalker.RawViewWalker.GetParent(element))
         {
-            if (element.Current.Name.Contains(title) || element.FindFirst(TreeScope.Children, new PropertyCondition(AutomationElement.NameProperty, title)) is not null)
+            if (element.FindFirst(TreeScope.Subtree, new PropertyCondition(AutomationElement.NameProperty, title)) is { } found)
             {
-                return element;
+                return found;
             }
         }
 
