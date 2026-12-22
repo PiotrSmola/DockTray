@@ -337,13 +337,12 @@ public sealed class FlyoutTests : IAsyncLifetime
     private static AutomationElement? FindToast(string title)
     {
         var area = Screen.PrimaryScreen!.WorkingArea;
-        for (var element = AutomationElement.FromPoint(new System.Windows.Point(area.Right - 230, area.Bottom - 74));
-            element is not null && element != AutomationElement.RootElement;
-            element = TreeWalker.ControlViewWalker.GetParent(element))
+        var element = AutomationElement.FromPoint(new System.Windows.Point(area.Right - 230, area.Bottom - 74));
+        for (; element is not null && element != AutomationElement.RootElement; element = TreeWalker.RawViewWalker.GetParent(element))
         {
-            if (element.Current.Name.Contains(title) || element.FindFirst(TreeScope.Children, new PropertyCondition(AutomationElement.NameProperty, title)) is not null)
+            if (element.FindFirst(TreeScope.Subtree, new PropertyCondition(AutomationElement.NameProperty, title)) is { } found)
             {
-                return element;
+                return found;
             }
         }
 

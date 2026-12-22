@@ -2,7 +2,6 @@ using System.Numerics;
 using DockTray.App.Platform;
 using DockTray.Presentation.Flyout;
 using Microsoft.UI.Composition;
-using Microsoft.UI.Input;
 using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Hosting;
@@ -74,7 +73,6 @@ internal sealed partial class FlyoutWindow : Window
         AppWindow.Show();
         CompositionTarget.Rendered += OnFirstFrame;
         PInvoke.SetForegroundWindow(_handle);
-        _view.FocusFirst();
 
         void OnFirstFrame(object? sender, RenderedEventArgs e)
         {
@@ -82,8 +80,8 @@ internal sealed partial class FlyoutWindow : Window
             StartAnimation(placement.Edge);
             SetCloaked(false);
 
-            // Okno otwarte skrótem jest aktywne, ale klawiatura zostaje przy ramce i treść nie dostaje nawet Esc.
-            InputFocusController.GetForIsland(_view.XamlRoot.ContentIsland).TrySetFocus();
+            // Dopiero teraz, bo wiersze nowego okna wcześniej nie istnieją, a bez fokusu nie działa nawet Esc.
+            _view.FocusFirst();
             onVisible();
         }
     }
