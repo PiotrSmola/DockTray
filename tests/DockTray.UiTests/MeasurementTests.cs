@@ -61,6 +61,7 @@ public sealed partial class MeasurementTests : IAsyncDisposable
         var times = OpenTimes(app);
         Record("Otwarcie: pierwsze", times[0].Milliseconds, "ms");
         Record("Otwarcie: okno utworzone od nowa po 5 min", times[^1].Milliseconds, "ms");
+        SaveLog(app);
         Assert.True(times[^1].IsCold, "Po 5 minutach okno powinno zostać zwolnione.");
     }
 
@@ -106,6 +107,7 @@ public sealed partial class MeasurementTests : IAsyncDisposable
         Record("Otwarcie gotowego okna: najdłuższe", warm[^1], "ms");
         await PhaseAsync(app, "po zwolnieniu okna", s_untilWindowIsReleased);
         Record("Pamięć 5,5 min po ostatnim zamknięciu", app.Usage.PrivateMemory, "MB");
+        SaveLog(app);
     }
 
     private static void Open(DockTrayApp app)
@@ -194,6 +196,8 @@ public sealed partial class MeasurementTests : IAsyncDisposable
             await Task.Delay(left < TimeSpan.FromSeconds(2) ? (left > TimeSpan.Zero ? left : TimeSpan.Zero) : TimeSpan.FromSeconds(2));
         }
     }
+
+    private void SaveLog(DockTrayApp app) => File.WriteAllText(Path.Combine(Desktop.ArtifactsDirectory, $"log-{_scenario}.txt"), app.ReadLog());
 
     private void Record(string name, double value, string unit) => _results.Add(string.Create(CultureInfo.InvariantCulture, $"| {name} | {value:0.#} {unit} |"));
 
