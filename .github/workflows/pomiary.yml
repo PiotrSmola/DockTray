@@ -8,8 +8,13 @@ permissions:
 
 jobs:
   windows:
+    name: ${{ matrix.scenariusz }}
     runs-on: windows-latest
     timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        scenariusz: [Przebieg, Obciazenie, Wycieki]
     steps:
       - uses: actions/checkout@v7
 
@@ -24,11 +29,14 @@ jobs:
           DOCKTRAY_EXE: ${{ github.workspace }}/publish/win-x64/DockTray.exe
           DOCKTRAY_ARTIFACTS: ${{ github.workspace }}/artifacts
         run: |
-          dotnet test --project tests/DockTray.UiTests -c Release -- --filter-trait "Category=Measurement"
-          Get-Content artifacts/pomiary.md | Tee-Object -Append $env:GITHUB_STEP_SUMMARY
+          Get-CimInstance Win32_Processor | Select-Object Name, NumberOfLogicalProcessors | Format-List
+          dotnet test --project tests/DockTray.UiTests -c Release -- --filter-method "*MeasurementTests.${{ matrix.scenariusz }}"
+          $code = $LASTEXITCODE
+          Get-Content artifacts/pomiary-*.md | Tee-Object -Append $env:GITHUB_STEP_SUMMARY
+          exit $code
 
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: pomiary
+          name: pomiary-${{ matrix.scenariusz }}
           path: artifacts

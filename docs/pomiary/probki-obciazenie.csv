@@ -1,0 +1,77 @@
+scenariusz;faza;sekunda;pamiec_prywatna_mb;zbior_roboczy_mb;procesor_ms;uchwyty;gdi;user;watki;zadania_do_dockera
+obciazenie;rozruch;0.4;15.82;48.00;109;449;10;11;9;4
+obciazenie;rozruch;2.5;15.82;48.00;109;449;10;11;9;4
+obciazenie;rozruch;4.5;15.82;48.00;109;449;10;11;9;4
+obciazenie;rozruch;6.5;15.82;48.00;109;449;10;11;9;4
+obciazenie;rozruch;8.5;15.82;48.00;109;449;10;11;9;4
+obciazenie;rozruch;10.5;15.82;48.00;109;449;10;11;9;4
+obciazenie;rozruch;12.5;15.82;48.00;109;449;10;11;9;4
+obciazenie;rozruch;14.5;15.82;48.00;109;449;10;11;9;4
+obciazenie;rozruch;16.5;15.82;48.00;109;449;10;11;9;4
+obciazenie;rozruch;18.5;15.82;48.00;109;449;10;11;9;4
+obciazenie;zdarzenia przy zamkniętym oknie;20.4;15.82;48.07;109;449;10;11;9;4
+obciazenie;zdarzenia przy zamkniętym oknie;22.5;17.58;49.84;188;452;10;12;9;14
+obciazenie;zdarzenia przy zamkniętym oknie;24.5;18.73;50.93;203;452;10;12;9;23
+obciazenie;zdarzenia przy zamkniętym oknie;26.5;19.91;52.10;203;452;10;12;9;33
+obciazenie;zdarzenia przy zamkniętym oknie;28.5;20.98;53.17;219;452;10;12;9;42
+obciazenie;zdarzenia przy zamkniętym oknie;30.5;22.04;54.24;266;452;10;12;9;51
+obciazenie;zdarzenia przy zamkniętym oknie;32.5;23.23;55.41;281;452;10;12;9;61
+obciazenie;zdarzenia przy zamkniętym oknie;34.5;24.30;56.48;297;452;10;12;9;70
+obciazenie;zdarzenia przy zamkniętym oknie;36.5;25.36;57.55;344;452;10;12;9;79
+obciazenie;zdarzenia przy zamkniętym oknie;38.5;26.56;58.73;359;452;10;12;9;89
+obciazenie;zdarzenia przy zamkniętym oknie;40.6;27.62;59.81;359;452;10;12;9;98
+obciazenie;zdarzenia przy zamkniętym oknie;42.6;28.69;60.87;375;452;10;12;9;107
+obciazenie;zdarzenia przy zamkniętym oknie;44.6;29.88;62.05;391;452;10;12;9;117
+obciazenie;zdarzenia przy zamkniętym oknie;46.6;31.00;63.59;406;452;10;12;9;126
+obciazenie;zdarzenia przy zamkniętym oknie;48.6;31.00;63.59;422;452;10;12;9;135
+obciazenie;zdarzenia przy zamkniętym oknie;50.6;31.00;63.59;438;452;10;12;9;145
+obciazenie;zdarzenia przy zamkniętym oknie;52.6;31.00;63.59;453;452;10;12;9;154
+obciazenie;zdarzenia przy zamkniętym oknie;54.6;31.00;63.59;484;452;10;12;9;163
+obciazenie;zdarzenia przy zamkniętym oknie;56.6;31.00;63.59;500;452;10;12;9;172
+obciazenie;zdarzenia przy zamkniętym oknie;58.6;31.00;63.59;500;452;10;12;9;182
+obciazenie;zdarzenia przy zamkniętym oknie;60.6;30.93;63.55;516;452;10;12;7;191
+obciazenie;zdarzenia przy zamkniętym oknie;62.6;30.93;63.55;531;452;10;12;7;200
+obciazenie;zdarzenia przy zamkniętym oknie;64.7;30.93;63.55;547;452;10;12;7;210
+obciazenie;zdarzenia przy zamkniętym oknie;66.7;30.93;63.55;609;452;10;12;7;219
+obciazenie;zdarzenia przy zamkniętym oknie;68.7;30.93;63.55;609;452;10;12;7;228
+obciazenie;zdarzenia przy zamkniętym oknie;70.7;30.93;63.55;609;452;10;12;7;237
+obciazenie;zdarzenia przy zamkniętym oknie;72.7;30.93;63.55;609;452;10;12;7;247
+obciazenie;zdarzenia przy zamkniętym oknie;74.7;30.93;63.55;641;452;10;12;7;255
+obciazenie;zdarzenia przy zamkniętym oknie;76.7;31.55;64.14;672;452;10;12;7;265
+obciazenie;zdarzenia przy zamkniętym oknie;78.7;31.56;64.15;672;452;10;12;7;274
+obciazenie;zdarzenia przy zamkniętym oknie;80.4;31.56;64.15;672;452;10;12;7;282
+obciazenie;otwarty;83.3;66.41;122.89;1453;934;62;50;25;282
+obciazenie;otwarty;85.3;66.40;122.88;1453;934;62;50;25;282
+obciazenie;otwarty;87.3;66.40;122.88;1453;934;62;50;25;282
+obciazenie;otwarty;89.3;66.40;122.88;1453;934;62;50;25;282
+obciazenie;otwarty;91.3;66.40;122.89;1453;933;62;50;25;282
+obciazenie;zdarzenia przy otwartym oknie;93.3;66.41;122.89;1453;933;62;50;25;282
+obciazenie;zdarzenia przy otwartym oknie;95.3;66.59;123.12;1516;939;62;50;25;292
+obciazenie;zdarzenia przy otwartym oknie;97.3;66.59;123.12;1578;939;62;50;25;301
+obciazenie;zdarzenia przy otwartym oknie;99.3;66.59;123.12;1594;939;62;50;25;311
+obciazenie;zdarzenia przy otwartym oknie;101.3;67.41;124.05;1594;944;62;51;25;320
+obciazenie;zdarzenia przy otwartym oknie;103.3;67.41;124.05;1625;944;62;51;25;330
+obciazenie;zdarzenia przy otwartym oknie;105.3;67.41;124.05;1641;944;62;51;25;340
+obciazenie;zdarzenia przy otwartym oknie;107.3;67.41;124.05;1656;944;62;51;25;349
+obciazenie;zdarzenia przy otwartym oknie;109.3;67.41;124.05;1672;944;62;51;25;358
+obciazenie;zdarzenia przy otwartym oknie;111.3;67.41;124.05;1672;944;62;51;25;368
+obciazenie;zdarzenia przy otwartym oknie;113.3;67.40;124.07;1703;944;62;51;25;378
+obciazenie;zdarzenia przy otwartym oknie;115.3;67.40;124.07;1703;944;62;51;25;387
+obciazenie;zdarzenia przy otwartym oknie;117.3;67.40;124.07;1734;944;62;51;25;397
+obciazenie;zdarzenia przy otwartym oknie;119.3;67.40;124.07;1766;944;62;51;25;406
+obciazenie;zdarzenia przy otwartym oknie;121.4;67.32;124.03;1766;944;62;51;23;416
+obciazenie;zdarzenia przy otwartym oknie;123.4;67.32;124.03;1781;944;62;51;23;425
+obciazenie;zdarzenia przy otwartym oknie;125.4;67.32;124.03;1828;944;62;51;23;435
+obciazenie;zdarzenia przy otwartym oknie;127.4;68.52;125.28;1859;944;62;51;23;444
+obciazenie;zdarzenia przy otwartym oknie;129.4;68.52;125.28;1875;944;62;51;23;453
+obciazenie;zdarzenia przy otwartym oknie;131.4;68.52;125.28;1875;944;62;51;23;463
+obciazenie;zdarzenia przy otwartym oknie;133.4;68.52;125.28;1891;944;62;51;23;472
+obciazenie;zdarzenia przy otwartym oknie;135.4;68.52;125.28;1922;944;62;51;23;482
+obciazenie;zdarzenia przy otwartym oknie;137.4;68.52;125.27;1922;944;62;51;23;491
+obciazenie;zdarzenia przy otwartym oknie;139.4;68.52;124.25;1938;944;62;51;23;501
+obciazenie;zdarzenia przy otwartym oknie;141.4;68.52;122.63;1984;944;62;51;23;510
+obciazenie;zdarzenia przy otwartym oknie;143.4;68.52;122.51;2016;944;62;51;23;519
+obciazenie;zdarzenia przy otwartym oknie;145.4;68.52;122.51;2047;944;62;51;23;529
+obciazenie;zdarzenia przy otwartym oknie;147.4;68.52;122.40;2063;944;62;51;23;538
+obciazenie;zdarzenia przy otwartym oknie;149.4;68.47;122.23;2094;942;62;50;22;548
+obciazenie;zdarzenia przy otwartym oknie;151.5;68.47;122.23;2094;942;62;50;22;557
