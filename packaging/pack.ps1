@@ -50,6 +50,9 @@ else {
     $plist = Join-Path ([IO.Path]::GetTempPath()) 'DockTray-Info.plist'
     (Get-Content packaging/Info.plist -Raw).Replace('@VERSION@', $Version.Split('-')[0]) | Set-Content $plist
     $options += '--mainExe', 'DockTray', '--icon', 'packaging/DockTray.icns', '--plist', $plist
+
+    # --exclude nie obejmuje folderów, a symbole są większe niż sam program.
+    Remove-Item "$publish/*.dSYM" -Recurse -Force
 }
 
 vpk pack @options
