@@ -67,6 +67,7 @@ jobs:
         with:
           name: wydanie-${{ matrix.channel }}
           path: Releases/*
+          retention-days: 7
           compression-level: 0
 
   release:
