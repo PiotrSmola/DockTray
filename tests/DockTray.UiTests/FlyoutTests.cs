@@ -335,6 +335,19 @@ public sealed class FlyoutTests : IAsyncLifetime
         }
 
         Desktop.Screenshot("blad-kontrola");
+        using var extra = new NotifyIcon { Icon = System.Drawing.SystemIcons.Information, Visible = true };
+        extra.ShowBalloonTip(5000, "Kontrola", "Zwykły dymek systemowy", ToolTipIcon.Info);
+        var lines = new List<string>();
+        for (var watch = Stopwatch.StartNew(); watch.ElapsedMilliseconds < 3000; Thread.Sleep(50)) Application.DoEvents();
+        var area = Screen.PrimaryScreen!.WorkingArea;
+        foreach (var (dx, dy) in new[] { (230, 74), (255, 74), (300, 74), (200, 100) })
+        {
+            var e = AutomationElement.FromPoint(new System.Windows.Point(area.Right - dx, area.Bottom - dy));
+            lines.Add($"-- {dx},{dy}");
+            for (; e is not null; e = TreeWalker.RawViewWalker.GetParent(e)) lines.Add($"{e.Current.ControlType.ProgrammaticName} {e.Current.ClassName} [{e.Current.AutomationId}] {e.Current.Name} pid {e.Current.ProcessId} {e.Current.BoundingRectangle}");
+        }
+        Desktop.Screenshot("blad-kontrola2");
+        File.WriteAllLines(Path.Combine(Desktop.ArtifactsDirectory, "lancuch.txt"), lines);
         Assert.Fail("Windows nie pokazuje żadnych powiadomień.");
     }
 
