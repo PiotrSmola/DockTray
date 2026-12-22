@@ -62,7 +62,11 @@ internal sealed unsafe partial class TrayIcon : IDisposable
         data.szInfoTitle = Trim(title, 63);
         data.szInfo = Trim(text, 255);
         data.dwInfoFlags = NOTIFY_ICON_INFOTIP_FLAGS.NIIF_WARNING;
-        if (!PInvoke.Shell_NotifyIcon(NOTIFY_ICON_MESSAGE.NIM_MODIFY, in data))
+        if (PInvoke.Shell_NotifyIcon(NOTIFY_ICON_MESSAGE.NIM_MODIFY, in data))
+        {
+            _logger.LogInformation("Powiadomienie: {Title}", title);
+        }
+        else
         {
             _logger.LogWarning("System odrzucił powiadomienie.");
         }

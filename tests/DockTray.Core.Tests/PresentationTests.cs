@@ -169,8 +169,7 @@ public sealed class PresentationTests : IAsyncLifetime
         await UntilAsync(() => _vm.IsStartingPage && _vm.HasQueue);
         Assert.Equal(("Uruchom projekt sklep", "api, cache, db"), (_vm.Queue[0].Title, _vm.Queue[0].Details));
 
-        _h.Server = FakeDockerServer.OnPipe(_h.PipeName);
-        _h.Server.Add(FakeContainer.Compose("sklep", "api", "sklep-api:dev", running: false));
+        _h.Server = FakeDockerServer.OnPipe(_h.PipeName, FakeContainer.Compose("sklep", "api", "sklep-api:dev", running: false));
         await UntilAsync(() => _vm.IsListPage && _vm.Rows.OfType<ContainerRowViewModel>().Any(c => c is { Name: "api", IsOn: true, IsBusy: false }));
         Assert.False(_vm.HasQueue);
     }
