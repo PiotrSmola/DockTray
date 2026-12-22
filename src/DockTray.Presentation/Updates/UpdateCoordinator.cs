@@ -78,13 +78,7 @@ public sealed class UpdateCoordinator : IDisposable
         }
     }
 
-    public void ApplyAndRestart()
-    {
-        if (ReadyVersion is not null)
-        {
-            _service.ApplyAndRestart();
-        }
-    }
+    public void ApplyWhenClosed() => _service.ApplyWhenClosed();
 
     public void Dispose() => _timer.Dispose();
 

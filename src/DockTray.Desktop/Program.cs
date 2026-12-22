@@ -1,6 +1,7 @@
 using Avalonia;
 using Avalonia.Controls;
 using DockTray.Desktop.Platform;
+using Velopack;
 
 namespace DockTray.Desktop;
 
@@ -11,6 +12,8 @@ internal static class Program
     [STAThread]
     public static int Main(string[] args)
     {
+        VelopackApp.Build().Run();
+
         using var instance = SingleInstance.TryAcquire();
         if (instance is null)
         {
