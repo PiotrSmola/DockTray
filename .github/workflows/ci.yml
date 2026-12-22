@@ -1,9 +1,11 @@
 name: CI
 
+# Minuty w prywatnym repozytorium są limitowane (Windows liczy się ×2), więc CI działa tylko na pull requestach
+# i pomija zmiany, które nie wpływają na program. Na main trafia kod już sprawdzony w pull requeście.
 on:
-  push:
-    branches: [main]
   pull_request:
+    paths-ignore: ['**.md', 'docs/**', 'site/**']
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -29,6 +31,8 @@ jobs:
 
   windows:
     name: Windows (AOT)
+    # Tańsze testy na Linuksie idą pierwsze: gdy nie przejdą, szkoda minut na Windows.
+    needs: tests
     runs-on: windows-latest
     timeout-minutes: 30
     steps:
@@ -83,6 +87,7 @@ jobs:
         with:
           name: zrzuty-windows
           path: artifacts
+          retention-days: 7
           if-no-files-found: ignore
 
       # Instalator do ręcznego sprawdzenia: Actions → przebieg → Artifacts.
@@ -91,5 +96,5 @@ jobs:
         with:
           name: instalator-windows-x64
           path: Releases/DockTray-win-Setup.exe
-          retention-days: 14
+          retention-days: 7
           compression-level: 0

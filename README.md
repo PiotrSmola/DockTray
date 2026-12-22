@@ -84,7 +84,7 @@ Zmienne pomocne przy testowaniu: `DOCKER_HOST` (inny silnik), `DOCKTRAY_DATA_DIR
 
 ### CI i wydania
 
-- **CI** działa na każdym pull requeście: testy na Linuksie z prawdziwym Dockerem, build AOT, klikanie aplikacji i pełna ścieżka instalatora na Windows. Instalator i zrzuty ekranu są w artefaktach przebiegu.
+- **CI** działa na pull requestach, które zmieniają coś więcej niż dokumentację i stronę: testy na Linuksie z prawdziwym Dockerem, build AOT, klikanie aplikacji i pełna ścieżka instalatora na Windows. Instalator i zrzuty ekranu są w artefaktach przebiegu.
 - **Wydanie**: tag `vX.Y.Z` buduje wszystkie instalatory, publikuje je w GitHub Releases i aktualizuje `site/version.json`. Uruchomione ręcznie buduje same instalatory, bez publikacji.
 - **Pomiary**: ręczny workflow, który mierzy pamięć, procesor i czas otwarcia.
 
