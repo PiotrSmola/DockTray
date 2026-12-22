@@ -102,6 +102,24 @@ public sealed class FlyoutTests : IAsyncLifetime
     }
 
     [Fact]
+    public void Okno_otwarte_skrotem_od_razu_przyjmuje_klawiature()
+    {
+        using var app = new DockTrayApp(DockerHost, Settings, "--background");
+        app.WaitFor(() => Desktop.FindWindow("DockTray.MessageWindow", null) != 0 ? "jest" : null, "okno komunikatów");
+        Thread.Sleep(1500);
+
+        // Najpierw okno tworzone od nowa, potem już gotowe.
+        for (var i = 0; i < 2; i++)
+        {
+            Desktop.Press(Keys.LWin, Keys.ShiftKey, Keys.D);
+            app.WaitForFlyout();
+            Desktop.Press(Keys.Escape);
+            app.WaitUntilClosed();
+            Thread.Sleep(400);
+        }
+    }
+
+    [Fact]
     public void Otwieranie_zamykanie_skrot_i_druga_instancja()
     {
         using var app = new DockTrayApp(DockerHost, Settings, "--background");
@@ -186,8 +204,11 @@ public sealed class FlyoutTests : IAsyncLifetime
         app.WaitUntilClosed();
 
         TurnOffDoNotDisturb(app);
+        ShowControlNotification(app);
         _docker.Die(_docker.Find("minio"), 1);
-        app.WaitFor(() => FindToast("Kontener minio padł"), "powiadomienie o awarii");
+        app.WaitFor(() => IsToastVisible() ? "jest" : null, "powiadomienie o awarii");
+        Assert.Contains("Powiadomienie: Kontener minio padł", app.ReadLog());
+        Thread.Sleep(500);
         Desktop.Screenshot("13-powiadomienie");
         Assert.DoesNotContain("Nieobsłużony", app.ReadLog());
     }
@@ -248,14 +269,45 @@ public sealed class FlyoutTests : IAsyncLifetime
     {
         Desktop.Press(Keys.LWin, Keys.N);
         var center = app.WaitFor(FindNotificationCenter, "centrum powiadomień");
-        if (center.FindFirst(TreeScope.Descendants, new PropertyCondition(AutomationElement.NameProperty, "Do not disturb is on")) is not null)
+
+        // Treść centrum dorysowuje się chwilę po jego otwarciu.
+        Thread.Sleep(1500);
+        if (IsQuiet())
         {
             Desktop.Click(center.FindFirst(TreeScope.Descendants, new PropertyCondition(AutomationElement.AutomationIdProperty, "DoNotDisturbButton")));
-            Thread.Sleep(500);
+            app.WaitFor(() => IsQuiet() ? null : "wyłączony", "wyłączenie trybu „Nie przeszkadzać”");
         }
 
+        bool IsQuiet() => center.FindFirst(TreeScope.Descendants, new PropertyCondition(AutomationElement.NameProperty, "Do not disturb is on")) is not null;
+
+        Desktop.Screenshot("13-centrum-powiadomien");
         Desktop.Press(Keys.Escape);
         Thread.Sleep(500);
+    }
+
+    /// <summary>
+    /// Pierwsze powiadomienie po wyłączeniu tego trybu Windows czasem gubi, niezależnie od programu.
+    /// Zwykły dymek sprawdza, że pulpit już je pokazuje.
+    /// </summary>
+    private static void ShowControlNotification(DockTrayApp app)
+    {
+        for (var attempt = 0; attempt < 4; attempt++)
+        {
+            using var icon = new NotifyIcon { Icon = System.Drawing.SystemIcons.Information, Visible = true };
+            icon.ShowBalloonTip(5000, "Kontrola", "Zwykły dymek systemowy", ToolTipIcon.Info);
+            for (var watch = Stopwatch.StartNew(); watch.ElapsedMilliseconds < 3000; Thread.Sleep(50))
+            {
+                Application.DoEvents();
+                if (IsToastVisible())
+                {
+                    app.WaitFor(() => IsToastVisible() ? null : "zniknął", "koniec dymku kontrolnego");
+                    return;
+                }
+            }
+        }
+
+        Desktop.Screenshot("blad-kontrola");
+        Assert.Fail("Windows nie pokazuje żadnych powiadomień.");
     }
 
     /// <summary>Centrum powiadomień nie jest dzieckiem pulpitu w drzewie UI Automation, ale dostaje fokus.</summary>
@@ -272,9 +324,18 @@ public sealed class FlyoutTests : IAsyncLifetime
         return null;
     }
 
-    private static AutomationElement? FindToast(string title) => Desktop.SystemWindows()
-        .Select(w => AutomationElement.FromHandle(w).FindFirst(TreeScope.Subtree, new PropertyCondition(AutomationElement.NameProperty, title)))
-        .FirstOrDefault(e => e is not null);
+    /// <summary>
+    /// UI Automation nie widzi powiadomień, więc szukamy na obrazie jasnej karty w prawym dolnym rogu.
+    /// Działa tylko przy jasnym motywie, bo tapeta jest w tym miejscu ciemna.
+    /// </summary>
+    private static bool IsToastVisible()
+    {
+        var area = Screen.PrimaryScreen!.WorkingArea;
+        using var bitmap = new System.Drawing.Bitmap(340, 1);
+        using var graphics = System.Drawing.Graphics.FromImage(bitmap);
+        graphics.CopyFromScreen(area.Right - 365, area.Bottom - 22, 0, 0, bitmap.Size);
+        return new[] { 0, 170, 339 }.All(x => bitmap.GetPixel(x, 0).GetBrightness() > 0.85f);
+    }
 
     // Menu są osobnymi oknami, poza drzewem flyoutu.
     private static AutomationElement? FindAnywhere(string name) => AutomationElement.RootElement
