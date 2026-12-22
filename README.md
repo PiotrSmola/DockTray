@@ -38,7 +38,19 @@ Ustawienia i logi leżą w `%LOCALAPPDATA%\DockTray.Data` (Windows), `~/Library/
 
 ## Pomiary
 
-@POMIARY@
+Windows, wersja wydaniowa x64 na maszynie GitHub Actions:
+
+| Metryka | Cel | Wynik |
+| --- | --- | --- |
+| Procesor i zapytania do Dockera w spoczynku | 0 | 0 |
+| Pamięć w tle przed pierwszym otwarciem okna | 40 MB | 15 MB |
+| Pamięć w tle 5,5 min po zamknięciu okna | 40 MB | 50 MB, cel niespełniony |
+| Pamięć z otwartym oknem, 30 kontenerów | 80 MB | 53 MB |
+| Otwarcie gotowego okna (mediana) | 100 ms | 21 ms |
+| Otwarcie okna tworzonego od nowa | 300 ms | 128–246 ms |
+| Rozmiar na dysku | | 70 MB |
+
+Metodę, wykresy, wyniki dla Linuksa i ograniczenia opisuje [raport](docs/raport-zasobow.md).
 
 ## Budowanie
 
