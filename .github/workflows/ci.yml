@@ -24,6 +24,8 @@ jobs:
           global-json-file: global.json
       - run: docker pull -q alpine
       - run: dotnet test --project tests/DockTray.Core.Tests -c Release
+      - name: Publikacja portu (AOT)
+        run: dotnet publish src/DockTray.Desktop -c Release -r linux-x64
 
   windows:
     name: Windows (AOT)

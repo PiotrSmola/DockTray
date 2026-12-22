@@ -1,0 +1,109 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <!-- Kolory z makiet, te same co w DockTray.App/Themes/Colors.xaml. -->
+  <ResourceDictionary.ThemeDictionaries>
+    <ResourceDictionary x:Key="Dark">
+      <SolidColorBrush x:Key="DtSolidBackgroundBrush" Color="#282828" />
+      <SolidColorBrush x:Key="DtTextBrush" Color="#FFFFFF" />
+      <SolidColorBrush x:Key="DtSecondaryTextBrush" Color="#B8FFFFFF" />
+      <SolidColorBrush x:Key="DtTertiaryTextBrush" Color="#9EFFFFFF" />
+      <SolidColorBrush x:Key="DtInactiveIconBrush" Color="#73FFFFFF" />
+      <SolidColorBrush x:Key="DtRunningBrush" Color="#6CCB5F" />
+      <SolidColorBrush x:Key="DtWarningBrush" Color="#FCE100" />
+      <SolidColorBrush x:Key="DtErrorBrush" Color="#FF99A4" />
+      <SolidColorBrush x:Key="DtStoppedBrush" Color="#5CFFFFFF" />
+      <SolidColorBrush x:Key="DtHollowBrush" Color="#99FFFFFF" />
+      <SolidColorBrush x:Key="DtChipBrush" Color="#14FFFFFF" />
+      <SolidColorBrush x:Key="DtChipTextBrush" Color="#DBFFFFFF" />
+      <SolidColorBrush x:Key="DtPartialChipBrush" Color="#29FCE100" />
+      <SolidColorBrush x:Key="DtPartialChipTextBrush" Color="#FCE100" />
+      <SolidColorBrush x:Key="DtHoverBrush" Color="#0FFFFFFF" />
+      <SolidColorBrush x:Key="DtPressedBrush" Color="#0AFFFFFF" />
+      <SolidColorBrush x:Key="DtDividerBrush" Color="#14FFFFFF" />
+      <SolidColorBrush x:Key="DtFooterBrush" Color="#1F000000" />
+      <SolidColorBrush x:Key="DtCardBrush" Color="#0AFFFFFF" />
+      <SolidColorBrush x:Key="DtCardStrokeBrush" Color="#0FFFFFFF" />
+      <SolidColorBrush x:Key="DtUpdateBrush" Color="#244CC2FF" />
+      <SolidColorBrush x:Key="DtUpdateStrokeBrush" Color="#334CC2FF" />
+      <SolidColorBrush x:Key="DtSmokeBrush" Color="#99000000" />
+      <SolidColorBrush x:Key="DtDialogBrush" Color="#2C2C2C" />
+      <SolidColorBrush x:Key="DtSwitchOffStrokeBrush" Color="#99FFFFFF" />
+      <SolidColorBrush x:Key="DtSwitchOffKnobBrush" Color="#CCFFFFFF" />
+      <SolidColorBrush x:Key="DtAccentBrush" Color="#4CC2FF" />
+      <SolidColorBrush x:Key="DtOnAccentBrush" Color="#000000" />
+      <SolidColorBrush x:Key="DtAlertBrush" Color="#442726" />
+      <SolidColorBrush x:Key="DtAlertStrokeBrush" Color="#5C3533" />
+      <SolidColorBrush x:Key="DtButtonBrush" Color="#14FFFFFF" />
+      <SolidColorBrush x:Key="DtButtonStrokeBrush" Color="#1AFFFFFF" />
+      <SolidColorBrush x:Key="DtFlyoutBrush" Color="#F52B2B2B" />
+      <SolidColorBrush x:Key="DtFlyoutStrokeBrush" Color="#17FFFFFF" />
+      <!-- Pola i listy wyboru z motywu Fluent w kolorach makiet. -->
+      <SolidColorBrush x:Key="TextControlBackground" Color="#0FFFFFFF" />
+      <SolidColorBrush x:Key="TextControlBackgroundPointerOver" Color="#0FFFFFFF" />
+      <SolidColorBrush x:Key="TextControlBackgroundFocused" Color="#1F1F1F" />
+      <SolidColorBrush x:Key="TextControlBorderBrush" Color="#1AFFFFFF" />
+      <SolidColorBrush x:Key="TextControlBorderBrushPointerOver" Color="#1AFFFFFF" />
+      <SolidColorBrush x:Key="ComboBoxBackground" Color="#0FFFFFFF" />
+      <SolidColorBrush x:Key="ComboBoxBorderBrush" Color="#1AFFFFFF" />
+    </ResourceDictionary>
+    <ResourceDictionary x:Key="Light">
+      <SolidColorBrush x:Key="DtSolidBackgroundBrush" Color="#F9F9F9" />
+      <SolidColorBrush x:Key="DtTextBrush" Color="#1A1A1A" />
+      <SolidColorBrush x:Key="DtSecondaryTextBrush" Color="#5C5C5C" />
+      <SolidColorBrush x:Key="DtTertiaryTextBrush" Color="#5C5C5C" />
+      <SolidColorBrush x:Key="DtInactiveIconBrush" Color="#73000000" />
+      <SolidColorBrush x:Key="DtRunningBrush" Color="#0F7B0F" />
+      <SolidColorBrush x:Key="DtWarningBrush" Color="#9D5D00" />
+      <SolidColorBrush x:Key="DtErrorBrush" Color="#C42B1C" />
+      <SolidColorBrush x:Key="DtStoppedBrush" Color="#4D000000" />
+      <SolidColorBrush x:Key="DtHollowBrush" Color="#99000000" />
+      <SolidColorBrush x:Key="DtChipBrush" Color="#0F000000" />
+      <SolidColorBrush x:Key="DtChipTextBrush" Color="#3B3B3B" />
+      <SolidColorBrush x:Key="DtPartialChipBrush" Color="#FFF4CE" />
+      <SolidColorBrush x:Key="DtPartialChipTextBrush" Color="#7A4A00" />
+      <SolidColorBrush x:Key="DtHoverBrush" Color="#0A000000" />
+      <SolidColorBrush x:Key="DtPressedBrush" Color="#07000000" />
+      <SolidColorBrush x:Key="DtDividerBrush" Color="#14000000" />
+      <SolidColorBrush x:Key="DtFooterBrush" Color="#08000000" />
+      <SolidColorBrush x:Key="DtCardBrush" Color="#B3FFFFFF" />
+      <SolidColorBrush x:Key="DtCardStrokeBrush" Color="#14000000" />
+      <SolidColorBrush x:Key="DtUpdateBrush" Color="#E5F0FB" />
+      <SolidColorBrush x:Key="DtUpdateStrokeBrush" Color="#C2DCF5" />
+      <SolidColorBrush x:Key="DtSmokeBrush" Color="#4D000000" />
+      <SolidColorBrush x:Key="DtDialogBrush" Color="#FFFFFF" />
+      <SolidColorBrush x:Key="DtSwitchOffStrokeBrush" Color="#99000000" />
+      <SolidColorBrush x:Key="DtSwitchOffKnobBrush" Color="#99000000" />
+      <SolidColorBrush x:Key="DtAccentBrush" Color="#005FB8" />
+      <SolidColorBrush x:Key="DtOnAccentBrush" Color="#FFFFFF" />
+      <SolidColorBrush x:Key="DtAlertBrush" Color="#FDE7E9" />
+      <SolidColorBrush x:Key="DtAlertStrokeBrush" Color="#F1BBBF" />
+      <SolidColorBrush x:Key="DtButtonBrush" Color="#CCFFFFFF" />
+      <SolidColorBrush x:Key="DtButtonStrokeBrush" Color="#1F000000" />
+      <SolidColorBrush x:Key="DtFlyoutBrush" Color="#FAF9F9F9" />
+      <SolidColorBrush x:Key="DtFlyoutStrokeBrush" Color="#24000000" />
+      <!-- Pola i listy wyboru z motywu Fluent w kolorach makiet. -->
+      <SolidColorBrush x:Key="TextControlBackground" Color="#B3FFFFFF" />
+      <SolidColorBrush x:Key="TextControlBackgroundPointerOver" Color="#B3FFFFFF" />
+      <SolidColorBrush x:Key="TextControlBackgroundFocused" Color="#FFFFFF" />
+      <SolidColorBrush x:Key="TextControlBorderBrush" Color="#1F000000" />
+      <SolidColorBrush x:Key="TextControlBorderBrushPointerOver" Color="#1F000000" />
+      <SolidColorBrush x:Key="ComboBoxBackground" Color="#B3FFFFFF" />
+      <SolidColorBrush x:Key="ComboBoxBorderBrush" Color="#1F000000" />
+    </ResourceDictionary>
+  </ResourceDictionary.ThemeDictionaries>
+
+  <!-- Ikony z makiet: linie w układzie 16 x 16, chyba że nazwa mówi inaczej. -->
+  <StreamGeometry x:Key="CubeIcon24">M12,3 L20,7.5 V16.5 L12,21 L4,16.5 V7.5 Z M4,7.5 L12,12 L20,7.5 M12,12 V21</StreamGeometry>
+  <StreamGeometry x:Key="RestartIcon">M13,8 A5,5 0 1 1 11.5,4.5 M13,2.5 V5 H10.5</StreamGeometry>
+  <StreamGeometry x:Key="GlobeIcon">M14,8 A6,6 0 1 1 2,8 A6,6 0 1 1 14,8 M2,8 H14 M8,2 C10,4 10,12 8,14 M8,2 C6,4 6,12 8,14</StreamGeometry>
+  <StreamGeometry x:Key="TerminalIcon">M3.5,2.5 H12.5 A1.5,1.5 0 0 1 14,4 V12 A1.5,1.5 0 0 1 12.5,13.5 H3.5 A1.5,1.5 0 0 1 2,12 V4 A1.5,1.5 0 0 1 3.5,2.5 Z M5,6 L7,8 L5,10 M8.5,10.5 H11</StreamGeometry>
+  <StreamGeometry x:Key="GearIcon">M6.67,3.18 L6.88,1.50 L9.12,1.50 L9.33,3.18 L10.46,3.65 L11.81,2.61 L13.39,4.19 L12.35,5.54 L12.82,6.67 L14.50,6.88 L14.50,9.12 L12.82,9.33 L12.35,10.46 L13.39,11.81 L11.81,13.39 L10.46,12.35 L9.33,12.82 L9.12,14.50 L6.88,14.50 L6.67,12.82 L5.54,12.35 L4.19,13.39 L2.61,11.81 L3.65,10.46 L3.18,9.33 L1.50,9.12 L1.50,6.88 L3.18,6.67 L3.65,5.54 L2.61,4.19 L4.19,2.61 L5.54,3.65 Z M10.1,8 A2.1,2.1 0 1 1 5.9,8 A2.1,2.1 0 1 1 10.1,8</StreamGeometry>
+  <StreamGeometry x:Key="SearchIcon">M11.5,7 A4.5,4.5 0 1 1 2.5,7 A4.5,4.5 0 1 1 11.5,7 M10.5,10.5 L14,14</StreamGeometry>
+  <StreamGeometry x:Key="MoreIcon">M3,8 H3.01 M8,8 H8.01 M13,8 H13.01</StreamGeometry>
+  <StreamGeometry x:Key="ChevronIcon">M6.5,4 L10.5,8 L6.5,12</StreamGeometry>
+  <StreamGeometry x:Key="CloseIcon">M4,4 L12,12 M12,4 L4,12</StreamGeometry>
+  <StreamGeometry x:Key="BackIcon">M13,8 H3 M7,4 L3,8 L7,12</StreamGeometry>
+  <StreamGeometry x:Key="ExternalIcon">M6.5,3 H3 V13 H13 V9.5 M9.5,3 H13 V6.5 M13,3 L7.5,8.5</StreamGeometry>
+  <StreamGeometry x:Key="PlayIcon">M5,3.5 L12,8 L5,12.5 Z</StreamGeometry>
+  <StreamGeometry x:Key="DownloadIcon">M8,2 V10 M4.5,6.5 L8,10 L11.5,6.5 M3,13 H13</StreamGeometry>
+  <StreamGeometry x:Key="SpinnerIcon">M8,2 A6,6 0 1 1 2,8</StreamGeometry>
+</ResourceDictionary>
