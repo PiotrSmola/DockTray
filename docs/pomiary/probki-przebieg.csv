@@ -1,0 +1,338 @@
+scenariusz;faza;sekunda;pamiec_prywatna_mb;zbior_roboczy_mb;procesor_ms;uchwyty;gdi;user;watki;zadania_do_dockera
+przebieg;rozruch;0.5;15.44;47.63;125;449;10;11;9;4
+przebieg;rozruch;2.5;15.44;47.63;125;449;10;11;9;4
+przebieg;rozruch;4.5;15.44;47.63;125;449;10;11;9;4
+przebieg;rozruch;6.5;15.44;47.63;125;449;10;11;9;4
+przebieg;rozruch;8.5;15.44;47.63;125;449;10;11;9;4
+przebieg;rozruch;10.5;15.44;47.63;125;449;10;11;9;4
+przebieg;rozruch;12.5;15.44;47.63;125;449;10;11;9;4
+przebieg;rozruch;14.5;15.44;47.63;125;449;10;11;9;4
+przebieg;rozruch;16.5;15.44;47.63;125;449;10;11;9;4
+przebieg;rozruch;18.5;15.44;47.63;125;449;10;11;9;4
+przebieg;rozruch;20.5;15.44;47.63;125;449;10;11;9;4
+przebieg;rozruch;22.5;15.44;47.63;125;449;10;11;9;4
+przebieg;rozruch;24.5;15.44;47.63;125;449;10;11;9;4
+przebieg;rozruch;26.6;15.44;47.63;125;449;10;11;9;4
+przebieg;rozruch;28.6;15.44;47.63;125;449;10;11;9;4
+przebieg;w tle przed otwarciem;30.5;15.44;47.63;125;449;10;11;9;4
+przebieg;w tle przed otwarciem;32.5;15.44;47.63;125;449;10;11;9;4
+przebieg;w tle przed otwarciem;34.5;15.44;47.63;125;449;10;11;9;4
+przebieg;w tle przed otwarciem;36.5;15.44;47.63;125;449;10;11;9;4
+przebieg;w tle przed otwarciem;38.5;15.44;47.63;125;449;10;11;9;4
+przebieg;w tle przed otwarciem;40.5;15.44;47.63;125;449;10;11;9;4
+przebieg;w tle przed otwarciem;42.5;15.44;47.63;125;449;10;11;9;4
+przebieg;w tle przed otwarciem;44.5;15.44;47.63;125;449;10;11;9;4
+przebieg;w tle przed otwarciem;46.5;15.44;47.63;125;449;10;11;9;4
+przebieg;w tle przed otwarciem;48.5;15.44;47.63;125;449;10;11;9;4
+przebieg;w tle przed otwarciem;50.5;15.44;47.63;125;449;10;11;9;4
+przebieg;w tle przed otwarciem;52.5;15.44;47.63;125;449;10;11;9;4
+przebieg;w tle przed otwarciem;54.5;15.44;47.63;125;449;10;11;9;4
+przebieg;w tle przed otwarciem;56.5;15.44;47.63;125;449;10;11;9;4
+przebieg;w tle przed otwarciem;58.5;15.44;47.63;125;449;10;11;9;4
+przebieg;w tle przed otwarciem;60.5;15.36;47.59;125;449;10;11;7;4
+przebieg;w tle przed otwarciem;62.5;15.36;47.59;125;449;10;11;7;4
+przebieg;w tle przed otwarciem;64.6;15.36;47.59;125;449;10;11;7;4
+przebieg;w tle przed otwarciem;66.6;15.36;47.59;125;449;10;11;7;4
+przebieg;w tle przed otwarciem;68.6;15.36;47.59;125;449;10;11;7;4
+przebieg;w tle przed otwarciem;70.6;15.36;47.59;125;449;10;11;7;4
+przebieg;w tle przed otwarciem;72.6;15.36;47.59;125;449;10;11;7;4
+przebieg;w tle przed otwarciem;74.6;15.36;47.59;125;449;10;11;7;4
+przebieg;w tle przed otwarciem;76.6;15.36;47.59;125;449;10;11;7;4
+przebieg;w tle przed otwarciem;78.6;15.36;47.59;125;449;10;11;7;4
+przebieg;w tle przed otwarciem;80.6;15.36;47.59;125;449;10;11;7;4
+przebieg;w tle przed otwarciem;82.6;15.36;47.59;125;449;10;11;7;4
+przebieg;w tle przed otwarciem;84.6;15.36;47.59;125;449;10;11;7;4
+przebieg;w tle przed otwarciem;86.6;15.36;47.59;125;449;10;11;7;4
+przebieg;w tle przed otwarciem;88.6;15.36;47.59;125;449;10;11;7;4
+przebieg;w tle przed otwarciem;90.6;15.36;47.60;125;450;10;11;7;4
+przebieg;w tle przed otwarciem;92.6;15.36;47.60;125;450;10;11;7;4
+przebieg;w tle przed otwarciem;94.6;15.36;47.60;125;450;10;11;7;4
+przebieg;w tle przed otwarciem;96.6;15.36;47.60;125;450;10;11;7;4
+przebieg;w tle przed otwarciem;98.6;15.36;47.60;125;450;10;11;7;4
+przebieg;w tle przed otwarciem;100.7;15.36;47.60;125;450;10;11;7;4
+przebieg;w tle przed otwarciem;102.7;15.36;47.46;125;450;10;11;7;4
+przebieg;w tle przed otwarciem;104.7;15.36;47.11;125;450;10;11;7;4
+przebieg;w tle przed otwarciem;106.7;15.36;46.27;125;450;10;11;7;4
+przebieg;w tle przed otwarciem;108.7;15.36;45.40;125;450;10;11;7;4
+przebieg;w tle przed otwarciem;110.7;15.36;44.48;125;450;10;11;7;4
+przebieg;w tle przed otwarciem;112.7;15.36;43.61;125;450;10;11;7;4
+przebieg;w tle przed otwarciem;114.7;15.36;42.75;125;450;10;11;7;4
+przebieg;w tle przed otwarciem;116.7;15.36;41.95;125;450;10;11;7;4
+przebieg;w tle przed otwarciem;118.7;15.36;41.20;125;450;10;11;7;4
+przebieg;w tle przed otwarciem;120.7;15.36;40.43;125;450;10;11;7;4
+przebieg;w tle przed otwarciem;122.7;15.36;39.65;125;450;10;11;7;4
+przebieg;w tle przed otwarciem;124.7;15.32;39.21;125;448;10;11;6;4
+przebieg;w tle przed otwarciem;126.7;15.32;38.44;125;448;10;11;6;4
+przebieg;w tle przed otwarciem;128.7;15.32;37.70;125;448;10;11;6;4
+przebieg;w tle przed otwarciem;130.7;15.32;36.96;125;448;10;11;6;4
+przebieg;w tle przed otwarciem;132.8;15.32;36.29;125;448;10;11;6;4
+przebieg;w tle przed otwarciem;134.8;15.27;35.71;125;443;10;10;5;4
+przebieg;w tle przed otwarciem;136.8;15.27;34.99;125;443;10;10;5;4
+przebieg;w tle przed otwarciem;138.8;15.27;34.28;125;443;10;10;5;4
+przebieg;w tle przed otwarciem;140.8;15.27;33.62;125;443;10;10;5;4
+przebieg;w tle przed otwarciem;142.8;15.27;32.97;125;443;10;10;5;4
+przebieg;w tle przed otwarciem;144.8;15.27;32.32;125;443;10;10;5;4
+przebieg;w tle przed otwarciem;146.8;15.27;31.68;125;443;10;10;5;4
+przebieg;w tle przed otwarciem;148.8;15.27;31.03;125;443;10;10;5;4
+przebieg;otwarty;152.2;53.37;99.23;813;908;62;48;25;4
+przebieg;otwarty;154.2;53.37;99.22;813;908;62;48;25;4
+przebieg;otwarty;156.2;53.37;99.22;813;908;62;48;25;4
+przebieg;otwarty;158.2;53.37;99.27;813;910;62;48;25;4
+przebieg;otwarty;160.2;53.37;99.27;813;910;62;48;25;4
+przebieg;otwarty;162.2;53.37;99.25;813;910;62;48;25;4
+przebieg;otwarty;164.2;53.37;99.21;813;910;62;48;25;4
+przebieg;otwarty;166.2;53.37;99.14;813;910;62;48;25;4
+przebieg;otwarty;168.2;53.37;98.92;813;910;62;48;25;4
+przebieg;otwarty;170.2;53.37;98.52;813;910;62;48;25;4
+przebieg;otwarty;172.2;53.37;97.81;813;910;62;48;25;4
+przebieg;otwarty;174.2;53.37;97.81;813;910;62;48;25;4
+przebieg;otwarty;176.3;53.37;97.57;813;910;62;48;25;4
+przebieg;otwarty;178.3;53.37;97.55;813;910;62;48;25;4
+przebieg;otwarty;180.3;53.37;97.46;813;908;62;48;25;4
+przebieg;otwarty;182.3;53.37;97.40;813;908;62;48;25;4
+przebieg;otwarty;184.3;53.37;97.40;813;908;62;48;25;4
+przebieg;otwarty;186.3;53.37;96.54;813;908;62;48;25;4
+przebieg;otwarty;188.3;53.37;96.35;813;908;62;48;25;4
+przebieg;otwarty;190.3;53.37;95.45;813;908;62;48;25;4
+przebieg;otwarty;192.3;53.37;94.91;813;908;62;48;25;4
+przebieg;otwarty;194.3;53.37;94.90;813;908;62;48;25;4
+przebieg;otwarty;196.3;53.37;94.82;813;908;62;48;25;4
+przebieg;otwarty;198.3;53.37;94.76;813;908;62;48;25;4
+przebieg;otwarty;200.3;53.37;94.68;813;908;62;48;25;4
+przebieg;otwarty;202.3;53.37;94.40;813;908;62;48;25;4
+przebieg;otwarty;204.3;53.37;93.97;813;908;62;48;25;4
+przebieg;otwarty;206.3;53.37;93.38;813;908;62;48;25;4
+przebieg;otwarty;208.3;53.37;92.63;813;908;62;48;25;4
+przebieg;otwarty;210.3;53.29;92.29;813;908;62;48;23;4
+przebieg;otwarty;212.3;53.29;91.66;813;908;62;48;23;4
+przebieg;otwarty;214.3;53.29;91.24;813;908;62;48;23;4
+przebieg;otwarty;216.4;53.29;90.65;813;908;62;48;23;4
+przebieg;otwarty;218.4;53.25;90.30;813;906;62;47;22;4
+przebieg;otwarty;220.4;53.25;90.24;813;906;62;47;22;4
+przebieg;zamknięty;223.7;53.24;89.25;813;886;44;47;22;4
+przebieg;zamknięty;225.7;53.24;89.25;813;886;44;47;22;4
+przebieg;zamknięty;227.7;53.24;89.25;813;886;44;47;22;4
+przebieg;zamknięty;229.7;53.24;89.25;813;886;44;47;22;4
+przebieg;zamknięty;231.7;53.24;89.25;813;886;44;47;22;4
+przebieg;zamknięty;233.7;53.24;89.25;813;886;44;47;22;4
+przebieg;zamknięty;233.7;53.24;89.25;813;886;44;47;22;4
+przebieg;zamknięty;235.7;53.24;89.25;813;886;44;47;22;4
+przebieg;zamknięty;237.7;53.24;89.25;813;886;44;47;22;4
+przebieg;zamknięty;239.7;53.24;89.25;813;886;44;47;22;4
+przebieg;zamknięty;241.7;53.24;89.25;813;886;44;47;22;4
+przebieg;zamknięty;243.7;53.24;89.25;813;886;44;47;22;4
+przebieg;zamknięty;245.7;53.24;89.25;813;886;44;47;22;4
+przebieg;zamknięty;247.7;53.24;89.25;813;886;44;47;22;4
+przebieg;zamknięty;249.7;53.24;89.23;813;886;44;47;22;4
+przebieg;zamknięty;251.8;53.24;89.23;813;886;44;47;22;4
+przebieg;zamknięty;253.8;53.24;89.23;813;886;44;47;22;4
+przebieg;zamknięty;255.8;53.24;89.18;813;886;44;47;22;4
+przebieg;zamknięty;257.8;53.24;89.18;813;886;44;47;22;4
+przebieg;zamknięty;259.8;53.24;89.17;813;886;44;47;22;4
+przebieg;zamknięty;261.8;53.24;89.17;813;886;44;47;22;4
+przebieg;zamknięty;263.8;53.24;89.17;813;886;44;47;22;4
+przebieg;zamknięty;265.8;53.24;89.17;813;886;44;47;22;4
+przebieg;zamknięty;267.8;53.24;89.17;813;886;44;47;22;4
+przebieg;zamknięty;269.8;52.77;87.63;813;861;44;41;14;4
+przebieg;zamknięty;271.8;52.77;86.57;813;861;44;41;14;4
+przebieg;zamknięty;273.8;52.73;85.66;813;859;44;41;13;4
+przebieg;zamknięty;275.8;52.73;84.89;813;859;44;41;13;4
+przebieg;zamknięty;277.8;52.73;84.58;813;859;44;41;13;4
+przebieg;zamknięty;279.8;52.73;83.52;813;859;44;41;13;4
+przebieg;zamknięty;281.9;52.73;82.11;813;859;44;41;13;4
+przebieg;zamknięty;283.9;52.73;81.02;813;859;44;41;13;4
+przebieg;zamknięty;285.9;52.73;79.43;813;859;44;41;13;4
+przebieg;zamknięty;287.9;52.73;78.55;813;859;44;41;13;4
+przebieg;zamknięty;289.9;52.73;77.51;813;859;44;41;13;4
+przebieg;zamknięty;291.9;52.73;76.15;813;859;44;41;13;4
+przebieg;zamknięty;293.9;52.73;74.84;813;859;44;41;13;4
+przebieg;zamknięty;295.9;52.73;73.39;813;859;44;41;13;4
+przebieg;zamknięty;297.9;52.73;71.95;813;859;44;41;13;4
+przebieg;zamknięty;299.9;52.73;70.50;813;859;44;41;13;4
+przebieg;zamknięty;301.9;52.77;70.10;828;859;44;41;14;4
+przebieg;zamknięty;303.9;52.77;68.87;828;859;44;41;14;4
+przebieg;zamknięty;306.0;52.77;68.01;828;859;44;41;14;4
+przebieg;zamknięty;308.0;52.77;66.83;828;859;44;41;14;4
+przebieg;zamknięty;310.0;52.77;66.44;828;859;44;41;14;4
+przebieg;zamknięty;312.0;52.77;66.02;828;859;44;41;14;4
+przebieg;zamknięty;314.0;52.77;65.51;828;859;44;41;14;4
+przebieg;zamknięty;316.0;52.77;64.97;828;859;44;41;14;4
+przebieg;zamknięty;318.0;52.77;64.36;828;859;44;41;14;4
+przebieg;zamknięty;320.0;52.77;63.84;828;859;44;41;14;4
+przebieg;zamknięty;322.0;52.77;63.07;828;859;44;41;14;4
+przebieg;zamknięty;324.0;52.77;62.33;828;859;44;41;14;4
+przebieg;zamknięty;326.0;52.77;61.63;828;859;44;41;14;4
+przebieg;zamknięty;328.1;52.77;60.89;828;859;44;41;14;4
+przebieg;zamknięty;330.1;52.77;59.95;828;859;44;41;14;4
+przebieg;zamknięty;332.1;52.77;59.09;828;859;44;41;14;4
+przebieg;zamknięty;334.1;52.77;58.72;828;859;44;41;14;4
+przebieg;zamknięty;336.1;52.77;58.27;828;859;44;41;14;4
+przebieg;zamknięty;338.1;52.77;57.47;828;859;44;41;14;4
+przebieg;zamknięty;340.1;52.77;56.63;828;859;44;41;14;4
+przebieg;zamknięty;342.1;52.77;55.68;828;859;44;41;14;4
+przebieg;zamknięty;344.1;52.77;54.73;828;859;44;41;14;4
+przebieg;zamknięty;346.1;52.77;53.69;828;859;44;41;14;4
+przebieg;zamknięty;348.2;52.77;52.68;828;859;44;41;14;4
+przebieg;zamknięty;350.2;52.77;51.70;828;859;44;41;14;4
+przebieg;zamknięty;352.2;52.77;50.70;828;859;44;41;14;4
+przebieg;zamknięty;354.2;52.77;49.80;828;859;44;41;14;4
+przebieg;zamknięty;356.2;52.77;49.11;828;859;44;41;14;4
+przebieg;zamknięty;358.2;52.77;48.34;828;859;44;41;14;4
+przebieg;zamknięty;360.2;52.77;47.39;828;859;44;41;14;4
+przebieg;zamknięty;362.2;52.77;47.02;828;859;44;41;14;4
+przebieg;zamknięty;364.2;52.77;46.10;828;859;44;41;14;4
+przebieg;zamknięty;366.2;52.77;45.19;828;859;44;41;14;4
+przebieg;zamknięty;368.2;52.77;44.34;828;859;44;41;14;4
+przebieg;zamknięty;370.2;52.77;43.79;828;859;44;41;14;4
+przebieg;zamknięty;372.2;52.77;43.35;828;859;44;41;14;4
+przebieg;zamknięty;374.2;52.77;43.04;828;859;44;41;14;4
+przebieg;zamknięty;376.3;52.77;42.71;828;859;44;41;14;4
+przebieg;zamknięty;378.3;52.77;42.50;828;859;44;41;14;4
+przebieg;zamknięty;380.3;52.77;42.22;828;859;44;41;14;4
+przebieg;zamknięty;382.3;52.77;41.96;828;859;44;41;14;4
+przebieg;zamknięty;384.3;52.77;41.72;828;859;44;41;14;4
+przebieg;zamknięty;386.3;52.77;41.51;828;859;44;41;14;4
+przebieg;zamknięty;388.3;52.77;41.35;828;859;44;41;14;4
+przebieg;zamknięty;390.3;52.77;41.19;828;859;44;41;14;4
+przebieg;zamknięty;392.3;52.77;41.07;828;859;44;41;14;4
+przebieg;zamknięty;394.4;52.77;40.61;828;859;44;41;14;4
+przebieg;zamknięty;396.4;52.77;40.41;828;859;44;41;14;4
+przebieg;zamknięty;398.4;52.77;40.01;828;859;44;41;14;4
+przebieg;zamknięty;400.4;52.77;39.69;828;859;44;41;14;4
+przebieg;zamknięty;402.4;52.73;39.48;828;859;44;41;13;4
+przebieg;zamknięty;404.4;52.73;39.33;828;859;44;41;13;4
+przebieg;zamknięty;406.4;52.73;39.22;828;859;44;41;13;4
+przebieg;zamknięty;408.4;52.73;39.07;828;859;44;41;13;4
+przebieg;zamknięty;410.4;52.73;38.99;828;859;44;41;13;4
+przebieg;zamknięty;412.5;52.73;38.83;828;859;44;41;13;4
+przebieg;zamknięty;414.5;52.73;38.06;828;859;44;41;13;4
+przebieg;zamknięty;416.5;52.73;37.64;828;859;44;41;13;4
+przebieg;zamknięty;418.5;52.73;36.89;828;859;44;41;13;4
+przebieg;zamknięty;420.5;52.73;36.47;828;859;44;41;13;4
+przebieg;zamknięty;422.5;52.73;35.73;828;859;44;41;13;4
+przebieg;zamknięty;424.5;52.73;35.04;828;859;44;41;13;4
+przebieg;zamknięty;426.5;52.73;34.34;828;859;44;41;13;4
+przebieg;zamknięty;428.5;52.73;33.93;828;859;44;41;13;4
+przebieg;zamknięty;430.5;52.73;33.63;828;859;44;41;13;4
+przebieg;zamknięty;432.5;52.73;33.46;828;859;44;41;13;4
+przebieg;zamknięty;434.5;52.73;33.37;828;859;44;41;13;4
+przebieg;zamknięty;436.5;52.73;32.99;828;859;44;41;13;4
+przebieg;zamknięty;438.5;52.73;32.32;828;859;44;41;13;4
+przebieg;zamknięty;440.5;52.73;31.67;828;859;44;41;13;4
+przebieg;zamknięty;442.6;52.73;31.03;828;859;44;41;13;4
+przebieg;zamknięty;444.6;52.73;30.39;828;859;44;41;13;4
+przebieg;zamknięty;446.6;52.73;29.77;828;859;44;41;13;4
+przebieg;zamknięty;448.6;52.73;29.20;828;859;44;41;13;4
+przebieg;zamknięty;450.6;52.73;28.62;828;859;44;41;13;4
+przebieg;zamknięty;452.6;52.77;28.23;828;861;44;41;14;4
+przebieg;zamknięty;454.6;52.77;27.77;828;861;44;41;14;4
+przebieg;zamknięty;456.6;52.77;27.40;828;861;44;41;14;4
+przebieg;zamknięty;458.6;52.77;26.91;828;861;44;41;14;4
+przebieg;zamknięty;460.6;52.77;26.40;828;861;44;41;14;4
+przebieg;zamknięty;462.6;52.77;25.86;828;861;44;41;14;4
+przebieg;zamknięty;464.6;52.77;25.33;828;861;44;41;14;4
+przebieg;zamknięty;466.6;52.77;24.81;828;861;44;41;14;4
+przebieg;zamknięty;468.6;52.77;24.30;828;861;44;41;14;4
+przebieg;zamknięty;470.6;52.77;23.80;828;861;44;41;14;4
+przebieg;zamknięty;472.6;52.77;23.35;828;861;44;41;14;4
+przebieg;zamknięty;474.6;52.77;22.89;828;861;44;41;14;4
+przebieg;zamknięty;476.6;52.77;22.45;828;861;44;41;14;4
+przebieg;zamknięty;478.6;52.77;22.06;828;861;44;41;14;4
+przebieg;zamknięty;480.7;52.77;21.61;828;861;44;41;14;4
+przebieg;zamknięty;482.7;52.77;21.20;828;861;44;41;14;4
+przebieg;zamknięty;484.7;52.77;20.88;828;861;44;41;14;4
+przebieg;zamknięty;486.7;52.77;20.53;828;861;44;41;14;4
+przebieg;zamknięty;488.7;52.77;20.11;828;861;44;41;14;4
+przebieg;zamknięty;490.7;52.77;19.73;828;861;44;41;14;4
+przebieg;zamknięty;492.7;52.77;19.33;828;861;44;41;14;4
+przebieg;zamknięty;494.7;52.77;19.17;828;861;44;41;14;4
+przebieg;zamknięty;496.7;52.77;18.79;828;861;44;41;14;4
+przebieg;zamknięty;498.7;52.77;18.46;828;861;44;41;14;4
+przebieg;zamknięty;500.7;52.77;18.12;828;861;44;41;14;4
+przebieg;zamknięty;502.7;52.77;17.77;828;861;44;41;14;4
+przebieg;zamknięty;504.7;52.77;17.40;828;861;44;41;14;4
+przebieg;zamknięty;506.7;52.77;17.04;828;861;44;41;14;4
+przebieg;zamknięty;508.7;52.77;16.70;828;861;44;41;14;4
+przebieg;zamknięty;510.8;52.77;16.39;828;861;44;41;14;4
+przebieg;zamknięty;512.8;52.77;16.11;828;863;44;41;14;4
+przebieg;zamknięty;514.8;52.77;15.77;828;863;44;41;14;4
+przebieg;zamknięty;516.8;52.77;15.46;828;863;44;41;14;4
+przebieg;zamknięty;518.8;52.77;15.14;828;863;44;41;14;4
+przebieg;zamknięty;520.8;52.77;14.84;828;863;44;41;14;4
+przebieg;zamknięty;522.8;52.77;14.68;828;863;44;41;14;4
+przebieg;zamknięty;524.8;54.10;46.43;875;838;44;34;13;4
+przebieg;zamknięty;526.8;50.25;43.20;875;836;44;34;13;4
+przebieg;zamknięty;528.8;50.25;43.17;875;836;44;34;13;4
+przebieg;zamknięty;530.9;50.25;43.14;875;836;44;34;13;4
+przebieg;zamknięty;532.9;50.25;43.08;875;836;44;34;13;4
+przebieg;zamknięty;534.9;50.25;43.07;875;836;44;34;13;4
+przebieg;zamknięty;536.9;50.25;42.82;875;836;44;34;13;4
+przebieg;zamknięty;538.9;50.25;42.76;875;836;44;34;13;4
+przebieg;zamknięty;540.9;50.25;42.51;875;836;44;34;13;4
+przebieg;zamknięty;542.9;50.25;42.13;875;836;44;34;13;4
+przebieg;zamknięty;544.9;50.25;41.87;875;836;44;34;13;4
+przebieg;zamknięty;546.9;50.25;41.71;875;836;44;34;13;4
+przebieg;zamknięty;548.9;50.25;41.50;875;836;44;34;13;4
+przebieg;zamknięty;550.9;50.25;41.31;875;836;44;34;13;4
+przebieg;zamknięty;553.0;50.25;41.00;875;836;44;34;13;4
+przebieg;w tle po zwolnieniu okna;553.7;50.25;41.00;875;836;44;34;13;4
+przebieg;w tle po zwolnieniu okna;555.7;50.25;40.66;875;836;44;34;13;4
+przebieg;w tle po zwolnieniu okna;557.7;50.25;40.54;875;836;44;34;13;4
+przebieg;w tle po zwolnieniu okna;559.7;50.25;40.51;875;836;44;34;13;4
+przebieg;w tle po zwolnieniu okna;561.7;50.25;40.38;875;836;44;34;13;4
+przebieg;w tle po zwolnieniu okna;563.7;50.25;40.35;875;836;44;34;13;4
+przebieg;w tle po zwolnieniu okna;565.7;50.25;40.33;875;836;44;34;13;4
+przebieg;w tle po zwolnieniu okna;567.8;50.25;40.30;875;836;44;34;13;4
+przebieg;w tle po zwolnieniu okna;569.8;50.25;40.27;875;836;44;34;13;4
+przebieg;w tle po zwolnieniu okna;571.8;50.25;40.25;875;836;44;34;13;4
+przebieg;w tle po zwolnieniu okna;573.8;50.25;40.25;875;836;44;34;13;4
+przebieg;w tle po zwolnieniu okna;575.8;50.25;40.24;875;836;44;34;13;4
+przebieg;w tle po zwolnieniu okna;577.8;50.25;40.22;875;836;44;34;13;4
+przebieg;w tle po zwolnieniu okna;579.8;50.25;40.22;875;836;44;34;13;4
+przebieg;w tle po zwolnieniu okna;581.8;50.25;40.22;875;836;44;34;13;4
+przebieg;w tle po zwolnieniu okna;583.8;50.25;40.22;875;836;44;34;13;4
+przebieg;w tle po zwolnieniu okna;585.8;50.25;40.22;875;836;44;34;13;4
+przebieg;w tle po zwolnieniu okna;587.8;50.25;40.22;875;836;44;34;13;4
+przebieg;w tle po zwolnieniu okna;589.8;50.25;40.22;875;836;44;34;13;4
+przebieg;w tle po zwolnieniu okna;591.8;50.25;40.22;875;836;44;34;13;4
+przebieg;w tle po zwolnieniu okna;593.8;50.25;40.22;875;836;44;34;13;4
+przebieg;w tle po zwolnieniu okna;595.9;50.25;40.22;875;836;44;34;13;4
+przebieg;w tle po zwolnieniu okna;597.9;50.25;40.22;875;836;44;34;13;4
+przebieg;w tle po zwolnieniu okna;599.9;50.25;40.22;875;836;44;34;13;4
+przebieg;w tle po zwolnieniu okna;601.9;50.25;40.87;875;836;44;34;13;4
+przebieg;w tle po zwolnieniu okna;603.9;50.25;40.87;875;836;44;34;13;4
+przebieg;w tle po zwolnieniu okna;605.9;50.25;40.87;875;836;44;34;13;4
+przebieg;w tle po zwolnieniu okna;607.9;50.25;40.87;875;836;44;34;13;4
+przebieg;w tle po zwolnieniu okna;609.9;50.25;40.86;875;836;44;34;13;4
+przebieg;w tle po zwolnieniu okna;611.9;50.25;40.86;875;836;44;34;13;4
+przebieg;w tle po zwolnieniu okna;613.9;50.25;40.86;875;836;44;34;13;4
+przebieg;w tle po zwolnieniu okna;615.9;50.25;40.86;875;836;44;34;13;4
+przebieg;w tle po zwolnieniu okna;617.9;50.25;40.84;875;836;44;34;13;4
+przebieg;w tle po zwolnieniu okna;619.9;50.25;40.84;875;836;44;34;13;4
+przebieg;w tle po zwolnieniu okna;622.0;50.25;40.84;875;836;44;34;13;4
+przebieg;w tle po zwolnieniu okna;624.0;50.25;40.84;875;836;44;34;13;4
+przebieg;w tle po zwolnieniu okna;626.0;50.25;40.84;875;836;44;34;13;4
+przebieg;w tle po zwolnieniu okna;628.0;50.25;40.84;875;836;44;34;13;4
+przebieg;w tle po zwolnieniu okna;630.0;50.25;40.84;875;836;44;34;13;4
+przebieg;w tle po zwolnieniu okna;632.0;50.25;40.84;875;836;44;34;13;4
+przebieg;w tle po zwolnieniu okna;634.0;50.25;40.53;875;836;44;34;13;4
+przebieg;w tle po zwolnieniu okna;636.0;50.25;39.85;875;836;44;34;13;4
+przebieg;w tle po zwolnieniu okna;638.1;50.25;39.07;875;836;44;34;13;4
+przebieg;w tle po zwolnieniu okna;640.1;50.25;38.30;875;836;44;34;13;4
+przebieg;w tle po zwolnieniu okna;642.1;50.25;37.57;875;836;44;34;13;4
+przebieg;w tle po zwolnieniu okna;644.1;50.25;36.99;875;836;44;34;13;4
+przebieg;w tle po zwolnieniu okna;646.1;50.25;36.35;875;836;44;34;13;4
+przebieg;w tle po zwolnieniu okna;648.1;50.21;36.98;875;834;44;34;12;4
+przebieg;w tle po zwolnieniu okna;650.1;50.21;36.30;875;834;44;34;12;4
+przebieg;w tle po zwolnieniu okna;652.1;50.21;35.81;875;834;44;34;12;4
+przebieg;w tle po zwolnieniu okna;654.1;50.21;35.49;875;834;44;34;12;4
+przebieg;w tle po zwolnieniu okna;656.1;50.21;35.35;875;834;44;34;12;4
+przebieg;w tle po zwolnieniu okna;658.1;50.21;35.11;875;834;44;34;12;4
+przebieg;w tle po zwolnieniu okna;660.1;50.21;34.65;875;834;44;34;12;4
+przebieg;w tle po zwolnieniu okna;662.1;50.21;34.24;875;834;44;34;12;4
+przebieg;w tle po zwolnieniu okna;664.1;50.21;33.75;875;834;44;34;12;4
+przebieg;w tle po zwolnieniu okna;666.2;50.21;33.20;875;834;44;34;12;4
+przebieg;w tle po zwolnieniu okna;668.2;50.21;32.61;875;834;44;34;12;4
+przebieg;w tle po zwolnieniu okna;670.2;50.17;32.24;875;829;44;33;11;4
+przebieg;w tle po zwolnieniu okna;672.2;50.17;31.78;875;829;44;33;11;4
+przebieg;w tle po zwolnieniu okna;673.7;50.17;31.60;875;829;44;33;11;4
