@@ -53,9 +53,11 @@ internal sealed class SystemCommands(IProcessRunner processes)
             return;
         }
 
+        // Dla zatrzymanego kontenera docker logs od razu się kończy; powłoka na końcu trzyma okno otwarte.
+        string[] command = ["sh", "-c", $"{string.Join(' ', docker)}; exec \"${{SHELL:-sh}}\""];
         foreach (var (program, prefix) in s_terminals)
         {
-            if (processes.Launch(program, [.. prefix, .. docker]))
+            if (processes.Launch(program, [.. prefix, .. command]))
             {
                 return;
             }

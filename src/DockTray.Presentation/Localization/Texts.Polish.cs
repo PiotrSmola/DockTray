@@ -84,6 +84,8 @@ public sealed partial class Texts
         StopFailed = "Nie udało się zatrzymać „{0}”",
         RestartFailed = "Nie udało się zrestartować „{0}”",
         PortInUse = "Port {0} jest już zajęty przez inny proces.",
+        DockerNotResponding = "Docker nie odpowiada. Spróbuj jeszcze raz.",
+        DependencyFailed = "Usługa „{0}”, od której zależy, zakończyła się błędem.",
         EngineStartFailed = "Nie udało się uruchomić Dockera",
         EngineStartFailedText = "Otwórz Docker Desktop i sprawdź, czy nie pokazuje błędu.",
         EngineStartTimedOut = "Docker nie uruchomił się w 2 minuty",

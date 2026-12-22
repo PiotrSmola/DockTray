@@ -42,7 +42,13 @@ internal sealed unsafe partial class TrayIcon : IDisposable
     }
 
     /// <summary>Po restarcie Eksploratora pasek jest nowy i ikony na nim nie ma.</summary>
-    public void Restore() => Add();
+    public void Restore()
+    {
+        Add();
+
+        // Przy starcie razem z systemem paska jeszcze nie było, więc rozmiar ikony mógł być zgadnięty.
+        RefreshAppearance();
+    }
 
     /// <summary>Zmienił się motyw paska albo skalowanie.</summary>
     public void RefreshAppearance()
