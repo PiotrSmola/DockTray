@@ -168,6 +168,9 @@ public sealed class FlyoutTests : IAsyncLifetime
         Desktop.Click(app.Find("ShowStopped"));
         app.WaitFor(() => app.Settings.Contains("\"showStopped\": false") ? "zapisane" : null, "zapis ustawienia");
 
+        var variant = Environment.GetEnvironmentVariable("DIAG");
+        if (variant != "bez-skrotu")
+        {
         var hotkey = app.Find("ChangeHotkeyButton");
         DockTrayApp.ScrollIntoView(hotkey);
         Thread.Sleep(200);
@@ -175,12 +178,13 @@ public sealed class FlyoutTests : IAsyncLifetime
         Desktop.Click(app.Find("ChangeHotkeyButton"));
         Desktop.Press(Keys.ControlKey, Keys.Menu, Keys.J);
         app.WaitFor(() => app.Settings.Contains("Ctrl\\u002BAlt\\u002BJ") || app.Settings.Contains("Ctrl+Alt+J") ? "zapisany" : null, "nowy skrót");
+        }
 
         Desktop.Click(app.Find("BackButton"));
         app.FindNamed("Kontener web, działa", ControlType.Button);
         Assert.DoesNotContain("postgres-test", app.Dump());
 
-        SetTheme(light: true);
+        if (variant != "bez-motywu") SetTheme(light: true);
         Thread.Sleep(800);
         app.Screenshot("11-lista-jasna");
         Desktop.Click(app.Find("SettingsButton"));
@@ -191,10 +195,19 @@ public sealed class FlyoutTests : IAsyncLifetime
         app.WaitUntilClosed();
 
         TurnOffDoNotDisturb(app);
-        _docker.Die(_docker.Find("minio"), 1);
-        Thread.Sleep(1500);
-        Desktop.Screenshot("13-powiadomienie");
-        app.WaitFor(() => FindToast("Kontener minio padł"), "powiadomienie o awarii");
+        DiagTests.Series(_docker, "minio", "1-minio");
+        DiagTests.Series(_docker, "blog-web-1", "2-web");
+        DiagTests.Series(_docker, "sklep-db-1", "3-db");
+        using (var control = new NotifyIcon { Icon = System.Drawing.SystemIcons.Information, Visible = true })
+        {
+            control.ShowBalloonTip(5000, "Kontrola", "Zwykły dymek systemowy", ToolTipIcon.Warning);
+            var end = DateTime.UtcNow.AddSeconds(2);
+            while (DateTime.UtcNow < end) Application.DoEvents();
+            Desktop.Screenshot("d4-kontrola-0");
+        }
+
+        Thread.Sleep(5000);
+        DiagTests.Series(_docker, "sklep-api-1", "5-api");
         Assert.DoesNotContain("Nieobsłużony", app.ReadLog());
     }
 

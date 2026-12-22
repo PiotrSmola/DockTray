@@ -10,82 +10,63 @@ namespace DockTray.UiTests;
 [Trait("Category", "Diag")]
 public sealed partial class DiagTests
 {
-    private readonly List<string> _log = [];
-    private int _n;
+    private static readonly List<string> s_log = [];
 
     [Fact]
-    public async Task Powiadomienia()
+    public async Task Skrot_i_escape()
     {
         await using var docker = FakeDockerServer.OnPipe("docktray_diag");
-        for (var i = 0; i < 12; i++)
+        docker.Add(new FakeContainer { Name = "k", State = "running" });
+        using var app = new DockTrayApp("npipe:////./pipe/docktray_diag", """{ "language": "pl", "autostart": false }""", "--background");
+        Thread.Sleep(3000);
+        for (var i = 0; i < 4; i++)
         {
-            docker.Add(new FakeContainer { Name = "k" + i, State = "running" });
-        }
-
-        Desktop.Press(Keys.LWin, Keys.N);
-        Thread.Sleep(2500);
-        var center = AutomationElement.FocusedElement;
-        while (TreeWalker.ControlViewWalker.GetParent(center) is { } parent && parent != AutomationElement.RootElement)
-        {
-            center = parent;
-        }
-
-        Desktop.Click(center.FindFirst(TreeScope.Descendants, new PropertyCondition(AutomationElement.AutomationIdProperty, "DoNotDisturbButton")));
-        Thread.Sleep(1000);
-        Desktop.Press(Keys.Escape);
-        Thread.Sleep(1000);
-
-        const string settings = """{ "language": "pl", "autostart": false }""";
-        using (var app = new DockTrayApp("npipe:////./pipe/docktray_diag", settings))
-        {
-            app.WaitForFlyout();
-            Desktop.Press(Keys.Escape);
-            app.WaitUntilClosed();
-            SetTheme(true);
-            Thread.Sleep(1000);
-            Die(docker, "okno+jasny");
-            Die(docker, "okno+jasny-druga");
-            SetTheme(false);
-            Thread.Sleep(1000);
-            Die(docker, "okno+ciemny");
-        }
-
-        using (var app = new DockTrayApp("npipe:////./pipe/docktray_diag", settings, "--background"))
-        {
-            Thread.Sleep(3000);
-            Die(docker, "bez-okna");
             Desktop.Press(Keys.LWin, Keys.ShiftKey, Keys.D);
             app.WaitForFlyout();
-            Desktop.Press(Keys.Escape);
-            app.WaitUntilClosed();
-            Die(docker, "po-oknie");
-            Desktop.Press(Keys.LWin, Keys.N);
-            Thread.Sleep(2000);
-            Desktop.Press(Keys.Escape);
-            Thread.Sleep(500);
-            Die(docker, "po-oknie-i-centrum");
-            SetTheme(true);
-            Desktop.Press(Keys.LWin, Keys.N);
-            Thread.Sleep(2000);
-            Desktop.Press(Keys.Escape);
-            Thread.Sleep(500);
-            Die(docker, "motyw-i-centrum");
-        }
+            State($"skrót {i} od razu");
+            if (i is 1 or 3)
+            {
+                Thread.Sleep(1000);
+                State($"skrót {i} po 1 s");
+            }
 
-        File.WriteAllLines(Path.Combine(Desktop.ArtifactsDirectory, "diag.txt"), _log);
+            Desktop.Press(Keys.Escape);
+            Thread.Sleep(1000);
+            State($"skrót {i} po Esc");
+            Desktop.Screenshot($"e{i}");
+            Desktop.Press(Keys.Escape);
+            Thread.Sleep(1000);
+            State($"skrót {i} po drugim Esc");
+        }
     }
 
-    private void Die(FakeDockerServer docker, string label)
+    private static void State(string label)
     {
-        var n = _n++;
         GetWindowThreadProcessId(GetForegroundWindow(), out var pid);
         SHQueryUserNotificationState(out var state);
-        _log.Add($"{n} {label}: stan {state}, pierwszy plan {Process.GetProcessById(pid).ProcessName}");
-        docker.Die(docker.Find("k" + n), 1);
+        var focus = "?";
+        try
+        {
+            var f = AutomationElement.FocusedElement;
+            focus = f.Current.ControlType.ProgrammaticName + " [" + f.Current.AutomationId + "] " + f.Current.Name;
+        }
+        catch (Exception ex)
+        {
+            focus = ex.GetType().Name;
+        }
+
+        s_log.Add($"{DateTime.Now:HH:mm:ss.fff} {label}: stan {state}, pierwszy plan {Process.GetProcessById(pid).ProcessName}, fokus {focus}");
+        File.WriteAllLines(Path.Combine(Desktop.ArtifactsDirectory, "diag.txt"), s_log);
+    }
+
+    internal static void Series(FakeDockerServer docker, string name, string label)
+    {
+        State(label);
+        docker.Die(docker.Find(name), 1);
         for (var i = 0; i < 3; i++)
         {
             Thread.Sleep(1300);
-            Desktop.Screenshot($"d{n}-{label}-{i}");
+            Desktop.Screenshot($"d{label}-{i}");
         }
 
         Thread.Sleep(5000);
