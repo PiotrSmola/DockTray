@@ -1,0 +1,260 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:c="using:DockTray.Desktop.Controls"
+    xmlns:settings="using:DockTray.Desktop.Settings"
+    xmlns:vm="using:DockTray.Presentation.Flyout"
+    x:Class="DockTray.Desktop.Flyout.FlyoutView"
+    x:DataType="vm:FlyoutViewModel"
+    Name="Root">
+  <UserControl.DataTemplates>
+    <DataTemplate DataType="vm:SectionRowViewModel">
+      <TextBlock Classes="section" Margin="12,10,12,4" Text="{Binding Title}" AutomationProperties.HeadingLevel="2" />
+    </DataTemplate>
+
+    <DataTemplate DataType="vm:ProjectRowViewModel">
+      <Grid ColumnDefinitions="24,*,Auto,40" ColumnSpacing="8" Margin="6,8,12,8" Background="Transparent">
+        <Button Classes="icon" Width="24" Height="24" Focusable="False" Command="{Binding ToggleExpandedCommand}" AutomationProperties.Name="{Binding ExpandLabel}">
+          <Path Classes="icon" Data="{StaticResource ChevronIcon}">
+            <Path.RenderTransform>
+              <RotateTransform Angle="{Binding IsExpanded, Converter={x:Static c:Convert.ToChevronAngle}}" />
+            </Path.RenderTransform>
+          </Path>
+        </Button>
+        <StackPanel Grid.Column="1" Spacing="1" VerticalAlignment="Center">
+          <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
+          <TextBlock Classes="hint" Text="{Binding Folder}" IsVisible="{Binding HasFolder}" />
+        </StackPanel>
+        <Border Grid.Column="2" Classes="chip" Classes.partial="{Binding IsPartial}">
+          <TextBlock Text="{Binding CountText}" />
+        </Border>
+        <c:StateSwitch
+            Grid.Column="3"
+            Classes="switch"
+            Focusable="False"
+            IsChecked="{Binding Switch, Mode=OneWay, Converter={x:Static c:Convert.ToChecked}}"
+            Command="{Binding ToggleCommand}"
+            IsVisible="{Binding !IsBusy}"
+            AutomationProperties.Name="{Binding AutomationName}" />
+        <Path Grid.Column="3" Classes="spinner" IsVisible="{Binding IsBusy}" />
+      </Grid>
+    </DataTemplate>
+
+    <DataTemplate DataType="vm:ContainerRowViewModel">
+      <Grid
+          ColumnDefinitions="8,*,Auto,40"
+          ColumnSpacing="10"
+          Margin="{Binding IsNested, Converter={x:Static c:Convert.ToRowPadding}}"
+          Background="Transparent">
+        <Ellipse
+            Classes="dot"
+            Classes.hollow="{Binding Dot, Converter={x:Static c:Convert.IsDot}, ConverterParameter=Hollow}"
+            Classes.running="{Binding Dot, Converter={x:Static c:Convert.IsDot}, ConverterParameter=Running}"
+            Classes.warning="{Binding Dot, Converter={x:Static c:Convert.IsDot}, ConverterParameter=Warning}"
+            Classes.error="{Binding Dot, Converter={x:Static c:Convert.IsDot}, ConverterParameter=Error}" />
+        <StackPanel Grid.Column="1" Spacing="1" VerticalAlignment="Center">
+          <TextBlock Text="{Binding Name}" FontWeight="{Binding IsNested, Converter={x:Static c:Convert.ToNameWeight}}" />
+          <TextBlock Classes="hint" Classes.error="{Binding IsError}" Text="{Binding Subtitle}" />
+        </StackPanel>
+        <Border Grid.Column="2" Classes="chip port" Classes.filled="{Binding HasPort}" Classes.live="{Binding HasActions}">
+          <TextBlock Text="{Binding PortText}" />
+        </Border>
+        <StackPanel Grid.Column="2" Classes="actions" Classes.live="{Binding HasActions}" Margin="0,-4" Orientation="Horizontal" Spacing="2" VerticalAlignment="Center">
+          <Button Classes="icon small" Focusable="False" Command="{Binding RestartCommand}" ToolTip.Tip="{Binding #Root.((vm:FlyoutViewModel)DataContext).T.Restart}" AutomationProperties.Name="{Binding #Root.((vm:FlyoutViewModel)DataContext).T.Restart}">
+            <Path Classes="icon" Data="{StaticResource RestartIcon}" />
+          </Button>
+          <Button Classes="icon small" Focusable="False" IsVisible="{Binding CanOpenBrowser}" Command="{Binding OpenBrowserCommand}" ToolTip.Tip="{Binding #Root.((vm:FlyoutViewModel)DataContext).T.OpenInBrowser}" AutomationProperties.Name="{Binding #Root.((vm:FlyoutViewModel)DataContext).T.OpenInBrowser}">
+            <Path Classes="icon" Data="{StaticResource GlobeIcon}" />
+          </Button>
+          <Button Classes="icon small" Focusable="False" Command="{Binding ShowLogsCommand}" ToolTip.Tip="{Binding #Root.((vm:FlyoutViewModel)DataContext).T.ShowLogs}" AutomationProperties.Name="{Binding #Root.((vm:FlyoutViewModel)DataContext).T.ShowLogs}">
+            <Path Classes="icon" Data="{StaticResource TerminalIcon}" />
+          </Button>
+        </StackPanel>
+        <c:StateSwitch
+            Grid.Column="3"
+            Classes="switch"
+            Focusable="False"
+            IsChecked="{Binding Switch, Mode=OneWay, Converter={x:Static c:Convert.ToChecked}}"
+            Command="{Binding ToggleCommand}"
+            IsVisible="{Binding !IsBusy}"
+            AutomationProperties.Name="{Binding AutomationName}" />
+        <Path Grid.Column="3" Classes="spinner" IsVisible="{Binding IsBusy}" />
+      </Grid>
+    </DataTemplate>
+  </UserControl.DataTemplates>
+
+  <Panel>
+    <Grid RowDefinitions="Auto,Auto,Auto,*,Auto,Auto" IsVisible="{Binding IsMainVisible}">
+      <ProgressBar Height="3" MinHeight="3" VerticalAlignment="Top" IsIndeterminate="{Binding IsStartingPage}" IsVisible="{Binding IsStartingPage}" Foreground="{DynamicResource DtAccentBrush}" AutomationProperties.Name="{Binding T.EngineStarting}" />
+
+      <!-- Nagłówek -->
+      <Grid ColumnDefinitions="24,*,Auto" ColumnSpacing="12" Margin="16,16,12,12">
+        <Path Classes="cube" Classes.active="{Binding IsEngineActive}" />
+        <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+          <TextBlock Text="Docker" FontSize="14" FontWeight="SemiBold" AutomationProperties.HeadingLevel="1" />
+          <StackPanel Orientation="Horizontal" Spacing="6">
+            <Ellipse
+                Classes="dot"
+                Classes.hollow="{Binding StatusDot, Converter={x:Static c:Convert.IsDot}, ConverterParameter=Hollow}"
+                Classes.running="{Binding StatusDot, Converter={x:Static c:Convert.IsDot}, ConverterParameter=Running}"
+                Classes.warning="{Binding StatusDot, Converter={x:Static c:Convert.IsDot}, ConverterParameter=Warning}"
+                Classes.error="{Binding StatusDot, Converter={x:Static c:Convert.IsDot}, ConverterParameter=Error}" />
+            <TextBlock Name="EngineStatus" Text="{Binding StatusText}" FontSize="12" Foreground="{DynamicResource DtSecondaryTextBrush}" AutomationProperties.LiveSetting="Polite" />
+          </StackPanel>
+        </StackPanel>
+        <Button Name="MoreButton" Grid.Column="2" Classes="icon" Click="OnMoreClick" ToolTip.Tip="{Binding T.MoreOptions}" AutomationProperties.Name="{Binding T.MoreOptions}">
+          <Path Classes="icon dots" Data="{StaticResource MoreIcon}" />
+        </Button>
+      </Grid>
+
+      <!-- Błąd ostatniej operacji -->
+      <Border
+          Name="AlertBar"
+          Grid.Row="1"
+          Margin="12,0,12,8"
+          Padding="12,10,8,10"
+          CornerRadius="4"
+          BorderThickness="1"
+          Background="{DynamicResource DtAlertBrush}"
+          BorderBrush="{DynamicResource DtAlertStrokeBrush}"
+          IsVisible="{Binding HasAlert}"
+          AutomationProperties.LiveSetting="Assertive">
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+          <StackPanel Spacing="2">
+            <TextBlock Classes="wrap" FontWeight="SemiBold" Text="{Binding Alert.Title}" />
+            <TextBlock Classes="wrap" FontSize="12" Text="{Binding Alert.Text}" />
+          </StackPanel>
+          <Button Grid.Column="1" Classes="icon small" VerticalAlignment="Top" Command="{Binding DismissAlertCommand}" AutomationProperties.Name="{Binding T.Close}">
+            <Path Classes="icon" Data="{StaticResource CloseIcon}" />
+          </Button>
+        </Grid>
+      </Border>
+
+      <TextBox
+          Name="SearchBox"
+          Grid.Row="2"
+          Margin="12,0,12,4"
+          MinHeight="32"
+          FontSize="13"
+          VerticalContentAlignment="Center"
+          Text="{Binding SearchText}"
+          PlaceholderText="{Binding T.SearchPlaceholder}"
+          IsVisible="{Binding IsSearchVisible}"
+          AutomationProperties.Name="{Binding T.Search}">
+        <TextBox.InnerLeftContent>
+          <Path Classes="icon" Data="{StaticResource SearchIcon}" Margin="10,0,0,0" IsHitTestVisible="False" />
+        </TextBox.InnerLeftContent>
+      </TextBox>
+
+      <!-- Lista kontenerów -->
+      <ListBox Name="RowList" Grid.Row="3" Classes="rows" ItemsSource="{Binding Rows}" IsVisible="{Binding IsListPage}" AutomationProperties.Name="{Binding T.Containers}">
+        <ListBox.Styles>
+          <Style Selector="ListBoxItem" x:DataType="vm:RowViewModel">
+            <Setter Property="AutomationProperties.Name" Value="{Binding AutomationName}" />
+          </Style>
+        </ListBox.Styles>
+      </ListBox>
+      <TextBlock Grid.Row="3" Margin="16,16,16,24" HorizontalAlignment="Center" Text="{Binding T.NoResults}" Foreground="{DynamicResource DtSecondaryTextBrush}" IsVisible="{Binding HasNoResults}" />
+
+      <!-- Silnik wyłączony, brak kontenerów i inne stany bez listy -->
+      <StackPanel Grid.Row="3" Margin="32,28,32,32" IsVisible="{Binding IsMessagePage}">
+        <Border Width="64" Height="64" CornerRadius="32" Background="{DynamicResource DtChipBrush}">
+          <Path Classes="cube" Stroke="{DynamicResource DtSecondaryTextBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+        </Border>
+        <TextBlock Name="MessageTitle" Classes="wrap" Margin="0,16,0,0" TextAlignment="Center" FontSize="16" FontWeight="SemiBold" Text="{Binding Message.Title}" />
+        <TextBlock Classes="wrap" Margin="0,8,0,0" TextAlignment="Center" LineHeight="19" Foreground="{DynamicResource DtSecondaryTextBrush}" Text="{Binding Message.Text}" />
+        <Button Name="PrimaryButton" Classes="primary" Margin="0,20,0,0" HorizontalAlignment="Center" IsVisible="{Binding Message.HasPrimary, FallbackValue=False}" Command="{Binding Message.PrimaryCommand}">
+          <TextBlock Text="{Binding Message.PrimaryLabel}" />
+        </Button>
+        <Button Classes="link" Margin="0,8,0,0" HorizontalAlignment="Center" IsVisible="{Binding Message.HasLink, FallbackValue=False}" Command="{Binding Message.LinkCommand}">
+          <TextBlock Text="{Binding Message.LinkLabel}" />
+        </Button>
+      </StackPanel>
+
+      <!-- Silnik startuje -->
+      <StackPanel Grid.Row="3" IsVisible="{Binding IsStartingPage}">
+        <StackPanel Margin="16,8,12,12" IsVisible="{Binding HasQueue}">
+          <TextBlock Classes="section" Text="{Binding T.AfterStart}" />
+          <ItemsControl ItemsSource="{Binding Queue}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate DataType="vm:QueuedActionViewModel">
+                <Grid ColumnDefinitions="16,*,Auto" ColumnSpacing="10" Margin="0,6">
+                  <Path Classes="icon" Data="{StaticResource PlayIcon}" />
+                  <StackPanel Grid.Column="1" Spacing="1" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding Title}" />
+                    <TextBlock Classes="hint" Text="{Binding Details}" />
+                  </StackPanel>
+                  <Button Grid.Column="2" Classes="icon small" Command="{Binding CancelCommand}" AutomationProperties.Name="{Binding CancelLabel}">
+                    <Path Classes="icon" Data="{StaticResource CloseIcon}" />
+                  </Button>
+                </Grid>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <TextBlock Classes="hint wrap" Margin="0,8,4,0" LineHeight="17" Text="{Binding T.QueueHint}" />
+        </StackPanel>
+        <Border BorderThickness="0,1,0,0" BorderBrush="{DynamicResource DtDividerBrush}" Padding="16,10">
+          <DockPanel>
+            <TextBlock DockPanel.Dock="Right" FontSize="12" Foreground="{DynamicResource DtSecondaryTextBrush}" Text="{Binding StartingElapsed}" />
+            <TextBlock FontSize="12" Foreground="{DynamicResource DtSecondaryTextBrush}" Text="{Binding T.WaitingForEngine}" />
+          </DockPanel>
+        </Border>
+      </StackPanel>
+
+      <!-- Pobrana aktualizacja -->
+      <Border Grid.Row="4" Margin="12,0,12,10" Padding="12,8,8,8" CornerRadius="4" BorderThickness="1" Background="{DynamicResource DtUpdateBrush}" BorderBrush="{DynamicResource DtUpdateStrokeBrush}" IsVisible="{Binding HasUpdate}">
+        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+          <Path Classes="icon" Data="{StaticResource DownloadIcon}" Stroke="{DynamicResource DtAccentBrush}" />
+          <TextBlock Grid.Column="1" VerticalAlignment="Center" Text="{Binding UpdateText}" />
+          <Button Grid.Column="2" Classes="primary" Padding="12,5" Command="{Binding ApplyUpdateCommand}">
+            <TextBlock FontSize="12" Text="{Binding T.RestartToUpdate}" />
+          </Button>
+        </Grid>
+      </Border>
+
+      <!-- Stopka -->
+      <Border Grid.Row="5" Padding="10,8,8,8" BorderThickness="0,1,0,0" Background="{DynamicResource DtFooterBrush}" BorderBrush="{DynamicResource DtDividerBrush}">
+        <Panel>
+          <Button Name="LastKnownButton" Classes="link quiet" HorizontalAlignment="Left" VerticalAlignment="Center" IsVisible="{Binding HasLastKnownText}" Command="{Binding ToggleLastKnownCommand}">
+            <TextBlock Text="{Binding LastKnownText}" />
+          </Button>
+          <Button Classes="link" HorizontalAlignment="Left" VerticalAlignment="Center" Command="{Binding OpenDockerDesktopCommand}">
+            <Button.IsVisible>
+              <MultiBinding Converter="{x:Static BoolConverters.And}">
+                <Binding Path="CanOpenDockerDesktop" />
+                <Binding Path="!HasLastKnownText" />
+              </MultiBinding>
+            </Button.IsVisible>
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <TextBlock Text="{Binding T.OpenDockerDesktop}" />
+              <Path Classes="icon" Data="{StaticResource ExternalIcon}" />
+            </StackPanel>
+          </Button>
+          <Button Name="SettingsButton" Classes="icon" HorizontalAlignment="Right" Command="{Binding OpenSettingsCommand}" ToolTip.Tip="{Binding T.Settings}" AutomationProperties.Name="{Binding T.Settings}">
+            <Path Classes="icon" Data="{StaticResource GearIcon}" />
+          </Button>
+        </Panel>
+      </Border>
+    </Grid>
+
+    <settings:SettingsView Name="SettingsPage" DataContext="{Binding Settings}" IsVisible="{Binding #Root.((vm:FlyoutViewModel)DataContext).IsSettingsOpen}" BackRequested="OnSettingsBack" />
+
+    <!-- Pytanie przed zatrzymaniem silnika -->
+    <Border Background="{DynamicResource DtSmokeBrush}" IsVisible="{Binding HasConfirmation}">
+      <Border Margin="16" Padding="16" VerticalAlignment="Center" CornerRadius="8" BorderThickness="1" Background="{DynamicResource DtDialogBrush}" BorderBrush="{DynamicResource DtDividerBrush}" KeyboardNavigation.TabNavigation="Cycle">
+        <StackPanel>
+          <TextBlock Classes="wrap" FontSize="16" FontWeight="SemiBold" Text="{Binding Confirmation.Title}" />
+          <TextBlock Name="ConfirmationText" Classes="wrap" Margin="0,8,0,0" Foreground="{DynamicResource DtSecondaryTextBrush}" Text="{Binding Confirmation.Text}" />
+          <Grid ColumnDefinitions="*,*" ColumnSpacing="8" Margin="0,16,0,0">
+            <Button Name="ConfirmButton" Classes="primary" HorizontalAlignment="Stretch" Command="{Binding Confirmation.ConfirmCommand}">
+              <TextBlock Text="{Binding Confirmation.ConfirmLabel}" />
+            </Button>
+            <Button Name="CancelButton" Grid.Column="1" Classes="secondary" HorizontalAlignment="Stretch" Command="{Binding Confirmation.CancelCommand}">
+              <TextBlock FontSize="13" Text="{Binding Confirmation.CancelLabel}" />
+            </Button>
+          </Grid>
+        </StackPanel>
+      </Border>
+    </Border>
+  </Panel>
+</UserControl>
