@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Kolory z makiet (docs/design), których nie ma wśród zasobów WinUI. Akcent bierzemy z systemu. -->
+<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <ResourceDictionary.ThemeDictionaries>
+    <ResourceDictionary x:Key="Default">
+      <SolidColorBrush x:Key="DtSolidBackgroundBrush" Color="#282828" />
+      <SolidColorBrush x:Key="DtTextBrush" Color="#FFFFFF" />
+      <SolidColorBrush x:Key="DtSecondaryTextBrush" Color="#B8FFFFFF" />
+      <SolidColorBrush x:Key="DtTertiaryTextBrush" Color="#9EFFFFFF" />
+      <SolidColorBrush x:Key="DtInactiveIconBrush" Color="#73FFFFFF" />
+      <SolidColorBrush x:Key="DtRunningBrush" Color="#6CCB5F" />
+      <SolidColorBrush x:Key="DtWarningBrush" Color="#FCE100" />
+      <SolidColorBrush x:Key="DtErrorBrush" Color="#FF99A4" />
+      <SolidColorBrush x:Key="DtStoppedBrush" Color="#5CFFFFFF" />
+      <SolidColorBrush x:Key="DtHollowBrush" Color="#99FFFFFF" />
+      <SolidColorBrush x:Key="DtChipBrush" Color="#14FFFFFF" />
+      <SolidColorBrush x:Key="DtChipTextBrush" Color="#DBFFFFFF" />
+      <SolidColorBrush x:Key="DtPartialChipBrush" Color="#29FCE100" />
+      <SolidColorBrush x:Key="DtPartialChipTextBrush" Color="#FCE100" />
+      <SolidColorBrush x:Key="DtHoverBrush" Color="#0FFFFFFF" />
+      <SolidColorBrush x:Key="DtPressedBrush" Color="#0AFFFFFF" />
+      <SolidColorBrush x:Key="DtDividerBrush" Color="#14FFFFFF" />
+      <SolidColorBrush x:Key="DtFooterBrush" Color="#1F000000" />
+      <SolidColorBrush x:Key="DtCardBrush" Color="#0AFFFFFF" />
+      <SolidColorBrush x:Key="DtCardStrokeBrush" Color="#0FFFFFFF" />
+      <SolidColorBrush x:Key="DtUpdateBrush" Color="#244CC2FF" />
+      <SolidColorBrush x:Key="DtUpdateStrokeBrush" Color="#334CC2FF" />
+      <SolidColorBrush x:Key="DtSmokeBrush" Color="#99000000" />
+      <SolidColorBrush x:Key="DtDialogBrush" Color="#2C2C2C" />
+      <SolidColorBrush x:Key="DtSwitchOffStrokeBrush" Color="#99FFFFFF" />
+      <SolidColorBrush x:Key="DtSwitchOffKnobBrush" Color="#CCFFFFFF" />
+    </ResourceDictionary>
+    <ResourceDictionary x:Key="Light">
+      <SolidColorBrush x:Key="DtSolidBackgroundBrush" Color="#F9F9F9" />
+      <SolidColorBrush x:Key="DtTextBrush" Color="#1A1A1A" />
+      <SolidColorBrush x:Key="DtSecondaryTextBrush" Color="#5C5C5C" />
+      <SolidColorBrush x:Key="DtTertiaryTextBrush" Color="#5C5C5C" />
+      <SolidColorBrush x:Key="DtInactiveIconBrush" Color="#73000000" />
+      <SolidColorBrush x:Key="DtRunningBrush" Color="#0F7B0F" />
+      <SolidColorBrush x:Key="DtWarningBrush" Color="#9D5D00" />
+      <SolidColorBrush x:Key="DtErrorBrush" Color="#C42B1C" />
+      <SolidColorBrush x:Key="DtStoppedBrush" Color="#4D000000" />
+      <SolidColorBrush x:Key="DtHollowBrush" Color="#99000000" />
+      <SolidColorBrush x:Key="DtChipBrush" Color="#0F000000" />
+      <SolidColorBrush x:Key="DtChipTextBrush" Color="#3B3B3B" />
+      <SolidColorBrush x:Key="DtPartialChipBrush" Color="#FFF4CE" />
+      <SolidColorBrush x:Key="DtPartialChipTextBrush" Color="#7A4A00" />
+      <SolidColorBrush x:Key="DtHoverBrush" Color="#0A000000" />
+      <SolidColorBrush x:Key="DtPressedBrush" Color="#07000000" />
+      <SolidColorBrush x:Key="DtDividerBrush" Color="#14000000" />
+      <SolidColorBrush x:Key="DtFooterBrush" Color="#08000000" />
+      <SolidColorBrush x:Key="DtCardBrush" Color="#B3FFFFFF" />
+      <SolidColorBrush x:Key="DtCardStrokeBrush" Color="#14000000" />
+      <SolidColorBrush x:Key="DtUpdateBrush" Color="#E5F0FB" />
+      <SolidColorBrush x:Key="DtUpdateStrokeBrush" Color="#C2DCF5" />
+      <SolidColorBrush x:Key="DtSmokeBrush" Color="#4D000000" />
+      <SolidColorBrush x:Key="DtDialogBrush" Color="#FFFFFF" />
+      <SolidColorBrush x:Key="DtSwitchOffStrokeBrush" Color="#99000000" />
+      <SolidColorBrush x:Key="DtSwitchOffKnobBrush" Color="#99000000" />
+    </ResourceDictionary>
+    <ResourceDictionary x:Key="HighContrast">
+      <SolidColorBrush x:Key="DtSolidBackgroundBrush" Color="{ThemeResource SystemColorWindowColor}" />
+      <SolidColorBrush x:Key="DtTextBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
+      <SolidColorBrush x:Key="DtSecondaryTextBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
+      <SolidColorBrush x:Key="DtTertiaryTextBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
+      <SolidColorBrush x:Key="DtInactiveIconBrush" Color="{ThemeResource SystemColorGrayTextColor}" />
+      <SolidColorBrush x:Key="DtRunningBrush" Color="{ThemeResource SystemColorHighlightColor}" />
+      <SolidColorBrush x:Key="DtWarningBrush" Color="{ThemeResource SystemColorHighlightColor}" />
+      <SolidColorBrush x:Key="DtErrorBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
+      <SolidColorBrush x:Key="DtStoppedBrush" Color="{ThemeResource SystemColorGrayTextColor}" />
+      <SolidColorBrush x:Key="DtHollowBrush" Color="{ThemeResource SystemColorGrayTextColor}" />
+      <SolidColorBrush x:Key="DtChipBrush" Color="{ThemeResource SystemColorWindowColor}" />
+      <SolidColorBrush x:Key="DtChipTextBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
+      <SolidColorBrush x:Key="DtPartialChipBrush" Color="{ThemeResource SystemColorWindowColor}" />
+      <SolidColorBrush x:Key="DtPartialChipTextBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
+      <SolidColorBrush x:Key="DtHoverBrush" Color="{ThemeResource SystemColorButtonFaceColor}" />
+      <SolidColorBrush x:Key="DtPressedBrush" Color="{ThemeResource SystemColorButtonFaceColor}" />
+      <SolidColorBrush x:Key="DtDividerBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
+      <SolidColorBrush x:Key="DtFooterBrush" Color="{ThemeResource SystemColorWindowColor}" />
+      <SolidColorBrush x:Key="DtCardBrush" Color="{ThemeResource SystemColorWindowColor}" />
+      <SolidColorBrush x:Key="DtCardStrokeBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
+      <SolidColorBrush x:Key="DtUpdateBrush" Color="{ThemeResource SystemColorWindowColor}" />
+      <SolidColorBrush x:Key="DtUpdateStrokeBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
+      <SolidColorBrush x:Key="DtSmokeBrush" Color="{ThemeResource SystemColorWindowColor}" />
+      <SolidColorBrush x:Key="DtDialogBrush" Color="{ThemeResource SystemColorWindowColor}" />
+      <SolidColorBrush x:Key="DtSwitchOffStrokeBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
+      <SolidColorBrush x:Key="DtSwitchOffKnobBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
+    </ResourceDictionary>
+  </ResourceDictionary.ThemeDictionaries>
+</ResourceDictionary>

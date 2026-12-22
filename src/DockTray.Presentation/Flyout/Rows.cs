@@ -108,6 +108,7 @@ public sealed partial class ContainerRowViewModel(string key, IRowActions action
     public partial bool IsOn { get; set; }
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasActions))]
     public partial bool IsBusy { get; set; }
 
     [ObservableProperty]
@@ -126,7 +127,11 @@ public sealed partial class ContainerRowViewModel(string key, IRowActions action
 
     /// <summary>Silnik działa, więc restart, logi i kopiowanie ID mają sens.</summary>
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasActions))]
     public partial bool IsLive { get; set; }
+
+    /// <summary>Czy po najechaniu pokazać restart, przeglądarkę i logi.</summary>
+    public bool HasActions => IsLive && !IsBusy;
 
     public SwitchState Switch => IsOn ? SwitchState.On : SwitchState.Off;
 

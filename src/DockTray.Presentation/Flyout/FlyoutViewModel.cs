@@ -402,11 +402,20 @@ public sealed partial class FlyoutViewModel : ObservableObject, IRowActions, IDi
 
     void IRowActions.OpenFolder(string? path)
     {
-        if (!string.IsNullOrEmpty(path))
+        if (string.IsNullOrEmpty(path))
         {
-            _platform.HideFlyout();
-            _platform.OpenFolder(path);
+            return;
         }
+
+        // Projekt uruchomiony z WSL albo z innego komputera ma ścieżkę, której tu nie ma.
+        if (!Directory.Exists(path))
+        {
+            ShowAlert(T.FolderMissing, path);
+            return;
+        }
+
+        _platform.HideFlyout();
+        _platform.OpenFolder(path);
     }
 
     void IRowActions.Copy(string? text)

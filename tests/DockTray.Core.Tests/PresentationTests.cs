@@ -86,6 +86,17 @@ public sealed class PresentationTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task Folder_spoza_tego_komputera_daje_komunikat()
+    {
+        await OpenOnlineAsync();
+
+        _platform.Run(() => Project("blog").OpenFolderCommand.Execute(null));
+
+        Assert.Equal("Nie ma takiego folderu na tym komputerze", _vm.Alert?.Title);
+        Assert.Equal(@"D:\projekty\blog", _vm.Alert?.Text);
+    }
+
+    [Fact]
     public async Task Blad_startu_pokazuje_zrozumialy_pasek_i_cofa_przelacznik()
     {
         await OpenOnlineAsync();
@@ -158,8 +169,7 @@ public sealed class PresentationTests : IAsyncLifetime
         await UntilAsync(() => _vm.IsStartingPage && _vm.HasQueue);
         Assert.Equal(("Uruchom projekt sklep", "api, cache, db"), (_vm.Queue[0].Title, _vm.Queue[0].Details));
 
-        _h.Server = FakeDockerServer.OnPipe(_h.PipeName);
-        _h.Server.Add(FakeContainer.Compose("sklep", "api", "sklep-api:dev", running: false));
+        _h.Server = FakeDockerServer.OnPipe(_h.PipeName, FakeContainer.Compose("sklep", "api", "sklep-api:dev", running: false));
         await UntilAsync(() => _vm.IsListPage && _vm.Rows.OfType<ContainerRowViewModel>().Any(c => c is { Name: "api", IsOn: true, IsBusy: false }));
         Assert.False(_vm.HasQueue);
     }
