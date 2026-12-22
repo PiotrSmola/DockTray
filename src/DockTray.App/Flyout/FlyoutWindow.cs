@@ -2,6 +2,7 @@ using System.Numerics;
 using DockTray.App.Platform;
 using DockTray.Presentation.Flyout;
 using Microsoft.UI.Composition;
+using Microsoft.UI.Input;
 using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Hosting;
@@ -80,6 +81,9 @@ internal sealed partial class FlyoutWindow : Window
             CompositionTarget.Rendered -= OnFirstFrame;
             StartAnimation(placement.Edge);
             SetCloaked(false);
+
+            // Okno otwarte skrótem jest aktywne, ale klawiatura zostaje przy ramce i treść nie dostaje nawet Esc.
+            InputFocusController.GetForIsland(_view.XamlRoot.ContentIsland).TrySetFocus();
             onVisible();
         }
     }
