@@ -102,6 +102,24 @@ public sealed class FlyoutTests : IAsyncLifetime
     }
 
     [Fact]
+    public void Okno_otwarte_skrotem_od_razu_przyjmuje_klawiature()
+    {
+        using var app = new DockTrayApp(DockerHost, Settings, "--background");
+        app.WaitFor(() => Desktop.FindWindow("DockTray.MessageWindow", null) != 0 ? "jest" : null, "okno komunikatów");
+        Thread.Sleep(1500);
+
+        // Najpierw okno tworzone od nowa, potem już gotowe.
+        for (var i = 0; i < 2; i++)
+        {
+            Desktop.Press(Keys.LWin, Keys.ShiftKey, Keys.D);
+            app.WaitForFlyout();
+            Desktop.Press(Keys.Escape);
+            app.WaitUntilClosed();
+            Thread.Sleep(400);
+        }
+    }
+
+    [Fact]
     public void Otwieranie_zamykanie_skrot_i_druga_instancja()
     {
         using var app = new DockTrayApp(DockerHost, Settings, "--background");
@@ -186,10 +204,10 @@ public sealed class FlyoutTests : IAsyncLifetime
         app.WaitUntilClosed();
 
         TurnOffDoNotDisturb(app);
+        ShowControlNotification();
         _docker.Die(_docker.Find("minio"), 1);
-        Thread.Sleep(1500);
-        Desktop.Screenshot("13-powiadomienie");
         app.WaitFor(() => FindToast("Kontener minio padł"), "powiadomienie o awarii");
+        Desktop.Screenshot("13-powiadomienie");
         Assert.DoesNotContain("Nieobsłużony", app.ReadLog());
     }
 
@@ -273,6 +291,32 @@ public sealed class FlyoutTests : IAsyncLifetime
         Desktop.Screenshot("13-centrum-powiadomien");
         Desktop.Press(Keys.Escape);
         Thread.Sleep(500);
+    }
+
+    /// <summary>
+    /// Pierwsze powiadomienie po wyłączeniu tego trybu Windows czasem gubi, niezależnie od programu.
+    /// Zwykły dymek sprawdza, że pulpit już je pokazuje.
+    /// </summary>
+    private static void ShowControlNotification()
+    {
+        for (var attempt = 0; attempt < 4; attempt++)
+        {
+            using var icon = new NotifyIcon { Icon = System.Drawing.SystemIcons.Information, Visible = true };
+            icon.ShowBalloonTip(5000, "Kontrola", "Zwykły dymek systemowy", ToolTipIcon.Info);
+            for (var watch = Stopwatch.StartNew(); watch.ElapsedMilliseconds < 3000; Thread.Sleep(50))
+            {
+                Application.DoEvents();
+                if (FindToast("Kontrola") is not null)
+                {
+                    // Następne powiadomienie czeka, aż to zniknie.
+                    Thread.Sleep(6000);
+                    return;
+                }
+            }
+        }
+
+        Desktop.Screenshot("blad-kontrola");
+        Assert.Fail("Windows nie pokazuje żadnych powiadomień.");
     }
 
     /// <summary>Centrum powiadomień nie jest dzieckiem pulpitu w drzewie UI Automation, ale dostaje fokus.</summary>
