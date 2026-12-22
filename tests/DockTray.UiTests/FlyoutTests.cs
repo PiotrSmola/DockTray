@@ -209,9 +209,11 @@ public sealed class FlyoutTests : IAsyncLifetime
         app.WaitUntilClosed();
 
         TurnOffDoNotDisturb(app);
-        ShowControlNotification();
+        ShowControlNotification(app);
         _docker.Die(_docker.Find("minio"), 1);
-        app.WaitFor(() => FindToast("Kontener minio padł"), "powiadomienie o awarii");
+        app.WaitFor(() => IsToastVisible() ? "jest" : null, "powiadomienie o awarii");
+        Assert.Contains("Powiadomienie: Kontener minio padł", app.ReadLog());
+        Thread.Sleep(500);
         Desktop.Screenshot("13-powiadomienie");
         Assert.DoesNotContain("Nieobsłużony", app.ReadLog());
     }
@@ -329,7 +331,7 @@ public sealed class FlyoutTests : IAsyncLifetime
     /// Pierwsze powiadomienie po wyłączeniu tego trybu Windows czasem gubi, niezależnie od programu.
     /// Zwykły dymek sprawdza, że pulpit już je pokazuje.
     /// </summary>
-    private static void ShowControlNotification()
+    private static void ShowControlNotification(DockTrayApp app)
     {
         for (var attempt = 0; attempt < 4; attempt++)
         {
@@ -338,10 +340,9 @@ public sealed class FlyoutTests : IAsyncLifetime
             for (var watch = Stopwatch.StartNew(); watch.ElapsedMilliseconds < 3000; Thread.Sleep(50))
             {
                 Application.DoEvents();
-                if (FindToast("Kontrola") is not null)
+                if (IsToastVisible())
                 {
-                    // Następne powiadomienie czeka, aż to zniknie.
-                    Thread.Sleep(6000);
+                    app.WaitFor(() => IsToastVisible() ? null : "zniknął", "koniec dymku kontrolnego");
                     return;
                 }
             }
@@ -365,20 +366,17 @@ public sealed class FlyoutTests : IAsyncLifetime
         return null;
     }
 
-    /// <summary>Okna powiadomień nie ma w żadnym spisie okien, więc pytamy o to, co leży w prawym dolnym rogu ekranu.</summary>
-    private static AutomationElement? FindToast(string title)
+    /// <summary>
+    /// UI Automation nie widzi powiadomień, więc szukamy na obrazie jasnej karty w prawym dolnym rogu.
+    /// Działa tylko przy jasnym motywie, bo tapeta jest w tym miejscu ciemna.
+    /// </summary>
+    private static bool IsToastVisible()
     {
         var area = Screen.PrimaryScreen!.WorkingArea;
-        var element = AutomationElement.FromPoint(new System.Windows.Point(area.Right - 230, area.Bottom - 74));
-        for (; element is not null && element != AutomationElement.RootElement; element = TreeWalker.RawViewWalker.GetParent(element))
-        {
-            if (element.FindFirst(TreeScope.Subtree, new PropertyCondition(AutomationElement.NameProperty, title)) is { } found)
-            {
-                return found;
-            }
-        }
-
-        return null;
+        using var bitmap = new System.Drawing.Bitmap(340, 1);
+        using var graphics = System.Drawing.Graphics.FromImage(bitmap);
+        graphics.CopyFromScreen(area.Right - 365, area.Bottom - 22, 0, 0, bitmap.Size);
+        return new[] { 0, 170, 339 }.All(x => bitmap.GetPixel(x, 0).GetBrightness() > 0.85f);
     }
 
     // Menu są osobnymi oknami, poza drzewem flyoutu.
