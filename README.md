@@ -158,8 +158,8 @@ These environment variables help with testing:
 Pushing a tag `vX.Y.Z` builds all installers, publishes them on GitHub Releases and updates `site/version.json`.
 Running the Release workflow (`release.yml`) by hand builds the installers without publishing them.
 
-CI runs on pull requests that change more than documentation or the product page. The page needs no build: connect
-the repository to Cloudflare Pages with `site` as the output folder.
+CI runs on pull requests that change more than documentation or the product page. The page in
+`site` needs no build; the [publishing guide (PL)](docs/publikacja-strony.md) explains how to put it on Cloudflare Pages.
 
 ## Privacy
 
