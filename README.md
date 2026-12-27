@@ -193,4 +193,8 @@ The Windows build, in Polish:
 |---|---|---|
 | <img src="docs/screenshots/pl_windows_list.png" width="260" alt="Container list on Windows"> | <img src="docs/screenshots/pl_windows_engine_off.png" width="260" alt="Docker is off, with a button to start it"> | <img src="docs/screenshots/pl_windows_queue.png" width="260" alt="The shop project is queued while Docker starts"> |
 
+## License
+
+Copyright (C) 2026 Piotr Smoła. DockTray is available under the [GNU General Public License v3.0](LICENSE).
+
 [Plan (PL)](docs/PLAN.md) · [Differences from the plan (PL)](docs/roznice-wzgledem-planu.md) · [Mockups](docs/design) · [Resource report (PL)](docs/raport-zasobow.md)
