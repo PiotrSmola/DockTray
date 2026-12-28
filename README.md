@@ -5,6 +5,8 @@
 Start and stop Docker containers and whole Compose projects from the system tray, without opening Docker
 Desktop. A small native app for Windows 11, with ports for macOS and Linux. English and Polish.
 
+https://docktray.pages.dev/
+
 **[Download](https://github.com/PiotrSmola/DockTray/releases)** · [Which file do I need?](#install) · [Screenshots](#screenshots)
 
 > Version 0.1.0, not yet tried on a physical Windows 11 PC or a Mac: see [What has been tested](#what-has-been-tested).
