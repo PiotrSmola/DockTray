@@ -195,6 +195,14 @@ The Windows build, in Polish:
 
 ## License
 
-Copyright (C) 2026 Piotr Smoła. DockTray is available under the [GNU General Public License v3.0](LICENSE).
+Copyright (C) 2026 Piotr Smoła. DockTray is available under the [GNU General Public License v3.0](LICENSE) with this exception:
+
+> Additional permission under GNU GPL version 3 section 7
+>
+> If you modify this Program, or any covered work, by linking or combining it with the Microsoft Windows App SDK or
+> the Microsoft Windows SDK (or modified versions of those libraries), containing parts covered by the terms of their
+> Microsoft license terms, the licensors of this Program grant you additional permission to convey the resulting work.
+
+The Windows build uses these libraries, and their license does not allow them to be covered by the GPL.
 
 [Plan (PL)](docs/PLAN.md) · [Differences from the plan (PL)](docs/roznice-wzgledem-planu.md) · [Mockups](docs/design) · [Resource report (PL)](docs/raport-zasobow.md)
